@@ -22,7 +22,7 @@ knitr::opts_knit$set(global.par = TRUE)
 ```{r}
 pdfplots <- FALSE # default: FALSE; set this to TRUE only if you like pdf figures
 mcmcspeedup <- 10L # default: 1L; set this to something higher for fewer draws
-seed <- 42 # for reproducability
+seed <- 42 # for reproducibility
 ```
 
 # Section 12.1: Beyond classical Bayesian model comparison
@@ -309,13 +309,12 @@ is not available in closed form, but we can draw from it using data
 augmentation.
 
 ```{r}
-sampler <- function(y, M, burnin, c0, C0, nu, thin = 1L) {
-  N <- length(y)
-  
-  # starting value for w
-  w <- rep(1, N)
+sampler <- function(y, M, burnin, c0, C0, nu, startsigma2 = var(y), thin = 1L) {
+  # starting value for sigma2
+  sigma2 <- startsigma2
 
   # pre-compute cN
+  N <- length(y)
   cN <- c0 + N / 2
 
   # allocate space for storing the draws
@@ -325,19 +324,17 @@ sampler <- function(y, M, burnin, c0, C0, nu, thin = 1L) {
   draws$ws <- matrix(NA_real_, nrow = M, ncol = N)
  
   for (m in 1:(burnin + M)) {
-    # sample sigma^2 from its full conditional (S-DA)
-    eps <- sqrt(w) * y
-    CN <- C0 + crossprod(eps) / 2
-    sigma2 <- rinvgamma(1, cN, CN)
-
     # sample w (W-DA)
-    r <- eps^2 / (w * sigma2)
-    w <- rgamma(length(eps), (nu + 1) /2, (nu + r) / 2)
+    w <- rgamma(N, (nu + 1) /2, (nu + y^2 / sigma2) / 2)
+    
+    # sample sigma^2 from its full conditional (S-DA)
+    CN <- C0 + crossprod(sqrt(w) * y) / 2
+    sigma2 <- rinvgamma(1, cN, CN)
 
     # store the results
     if (m > burnin && (m - burnin) %% thin == 0L) {
-      draws$sigma2s[m - burnin] <- sigma2
-      draws$ws[m - burnin, ] <- w
+      draws$sigma2s[(m - burnin) / thin] <- sigma2
+      draws$ws[(m - burnin) / thin, ] <- w
     }
   }
   draws
@@ -356,64 +353,77 @@ For sampling also the degrees of freedom under an exponential prior,
 we re-run the sampler from Example 8.16, but this time without an intercept.
 
 ```{r}
-# fix tuning parameter for MH
-cnu <- 0.3
+sampler2 <- function(y, M, burnin, c0, C0, lambda, startsigma2 = var(y),
+                     startnu = 7, cnu = 0.3, thin = 1L) {
+  # log likelihood
+  loglik <- function(y, sigma2, nu) {
+    sum(dstudt(y, 0, sqrt(sigma2), df = nu, log = TRUE))
+  }
 
-# fix prior hyperparameters
+  # Some pre-computations
+  N <- length(y)
+  cN <- c0 + N / 2
+  
+  # allocate space for storing the draws
+  draws <- list()
+  draws$nus <- draws$sigma2s <- rep(NA_real_, M / thin)
+  draws$ws <- matrix(NA_real_, nrow = M / thin, ncol = N)
+
+  # starting value for sigma2 and nu
+  sigma2 <- startsigma2
+  nu <- startnu
+
+  accepts <- 0L
+  for (m in 1:(burnin + M)) {
+    # sample w (W-DA)
+    w <- rgamma(N, (nu + 1) /2, (nu + y^2 / sigma2) / 2)
+  
+    # sample sigma^2 (S-DA)
+    CN <- C0 + crossprod(sqrt(w) * y) / 2
+    sigma2 <- rinvgamma(1, cN, CN)
+
+    # sample nu (N-MH)
+    nuprop <- exp(rnorm(1, log(nu), cnu))
+    logR <- loglik(y, sigma2, nuprop) -
+            loglik(y, sigma2, nu) +
+            dexp(nuprop, lambda, log = TRUE) -
+            dexp(nu, lambda, log = TRUE) +
+            log(nuprop) -
+            log(nu)
+  
+    if (log(runif(1)) < logR) {
+      nu <- nuprop
+      if (m > burnin) accepts <- accepts + 1L
+    }
+
+    # store the results
+    if (m > burnin && (m - burnin) %% thin == 0L) {
+      draws$sigma2s[(m - burnin) / thin] <- sigma2
+      draws$nus[(m - burnin) / thin] <- nu
+      draws$ws[(m - burnin) / thin, ] <- w
+    }
+  }
+  list(draws = draws, acceptrate = accepts / M)
+}
+```
+
+Now we can run the sampler.
+
+```{r}
 lambda <- 1 / 7
-
-# log likelihood
-loglik <- function(y, sigma2, nu) {
-  sum(dstudt(y, 0, sqrt(sigma2), df = nu, log = TRUE))
-}
-
-# allocate space for storing the draws
-draws[[3]]$nus <- draws[[3]]$sigma2s <- rep(NA_real_, M / thin)
-draws[[3]]$ws <- matrix(NA_real_, nrow = M / thin, ncol = N)
-
-# starting value for log(nu) and w
-w <- rep(1, N)
-nu <- 7
-
-accepts <- 0L
-for (m in 1:(burnin + M)) {
-  # sample sigma^2 from its full conditional (S-DA)
-  eps <- sqrt(w) * y
-  CN <- C0 + crossprod(eps) / 2
-  sigma2 <- rinvgamma(1, cN, CN)
-
-  # sample nu (N-MH)
-  nuprop <- exp(rnorm(1, log(nu), cnu))
-  logR <- loglik(y, sigma2, nuprop) -
-          loglik(y, sigma2, nu) +
-          dexp(nuprop, lambda, log = TRUE) -
-          dexp(nu, lambda, log = TRUE) +
-          log(nuprop) -
-          log(nu)
-  
-  if (log(runif(1)) < logR) {
-    nu <- nuprop
-    if (m > burnin) accepts <- accepts + 1L
-  }
-  
-  # sample w (W-DA)
-  r <- eps^2 / (w * sigma2)
-  w <- rgamma(length(eps), (nu + 1) /2, (nu + r) / 2)
-
-  # store the results
-  if (m > burnin && (m - burnin) %% thin == 0L) {
-    draws[[3]]$sigma2s[(m - burnin) / thin] <- sigma2
-    draws[[3]]$nus[(m - burnin) / thin] <- nu
-    draws[[3]]$ws[(m - burnin) / thin, ] <- w
-  }
-}
-print(accepts / M)
+res <- sampler2(y, M, burnin, c0, C0, lambda)
+draws[[3]] <- res$draws
+print(res$acceptrate)
 ```
 
 We can now estimate the DIC from the draws. First, we define the deviance
 function $D$.
 
 ```{r}
+loglik <- function(y, sigma2, nu) {
+  sum(dstudt(y, 0, sqrt(sigma2), df = nu, log = TRUE))
+}
+
 D_nonvec <- function(y, sigma2, nu) -2 * loglik(y, sigma2, nu)
 D <- Vectorize(D_nonvec, c("sigma2", "nu"))
 ```
@@ -473,13 +483,10 @@ DIC <- avgD + pd
 knitr::kable(cbind(DIC, avgD, Davg, pd))
 ```
 
+### Example 12.9: CHF exchange rate data: Estimating the conditional DIC from posterior draws
 
-### Example 12.7: CHF exchange rate data: Testing normal vs. Student t using hierarchical DIC
-
-Because we also stored the weights, we can use the samples from above to compute
-conditional and augmented DICs. To do so, we first define the log conditional
-likelihood and the log augmented ("complete-data") likelihood, as well as the
-joint posterior.
+We begin by defining the log conditional likelihood and the log augmented
+("complete-data") likelihood, as well as the joint posterior.
 
 ```{r}
 logcondlik <- function(y, sigma2, nu, w) {
@@ -496,229 +503,117 @@ logpost_joint <- function(y, sigma2, nu, w, c0, C0, lambda) {
 }
 ```
 
-Now we can compute the conditional and the augmented DIC.
+For $\nu = 7$ and $\sigma^2 = 0.354$ fixed, draws for the $w_i$s
+are easily available, and we can estimate the quantities of interest via
+(standard) Monte Carlo.
 
 ```{r}
-res <- array(NA_real_, c(2, 4, 10))
-colnames(res) <- c("DIC_C", "pd_C", "DIC_A", "pd_A")
-for (i in 1:nrow(res)) {
-  d <- draws[[i + 1]]
-  
-  # Evaluate the log conditional likelihood at all posterior draws
-  alllogcondlik <- sapply(seq_along(d$sigma2s), function(j) {
-    logcondlik(y, d$sigma2s[j], d$nus[j], d$ws[j, ])
-  })
-  
-  # Compute the average conditional deviance
-  avgcondD <- -2 * batchMeans(alllogcondlik)
-  
-  # Evaluate the log augmented likelihood at all posterior draws
-  alllogauglik <- sapply(seq_along(d$sigma2s), function(j) {
-    logauglik(y, d$sigma2s[j], d$nus[j], d$ws[j, ])
-  })
-  
-  # Evaluate the unnormalized log posterior
-  alllogpost_unnormalized <- alllogauglik +
-    dinvgamma(d$sigma2s, c0, C0, log = TRUE) + dexp(d$nus, lambda, log = TRUE)
-  
-  # Find the index of the posterior draw with highest joint posterior density
-  MAPind <- apply(batches(alllogpost_unnormalized), 2, which.max)
-  
-  # Evaluate the conditional deviance at the MAP
-  estcondD <- -2 * batches(alllogcondlik)[cbind(MAPind, seq_len(dim(res)[3]))]
-  
-  # Compute conditional pd and conditional DIC
-  res[i, "pd_C", ] <- avgcondD - estcondD
-  res[i, "DIC_C", ] <- 2 * avgcondD - estcondD
-  
-  # Compute the average augmented deviance
-  avgaugD <- -2 * batchMeans(alllogauglik)
-  
-  # Evaluate the augmented deviance at the MAP
-  estaugD <- -2 * batches(alllogauglik)[cbind(MAPind, seq_len(dim(res)[3]))]
-  
-  # Compute augmented pd and augmented DIC
-  res[i, "pd_A", ] <- avgaugD - estaugD
-  res[i, "DIC_A", ] <- 2 * avgaugD - estaugD
-}
-mins <- apply(res, 1:2, min)
-maxs <- apply(res, 1:2, max)
-out <- matrix(paste0("[", roun(mins, 2), ", ", roun(maxs, 2), "]"),
-              nrow = dim(res)[1])
-colnames(out) <- colnames(res)
-rownames(out) <- c("t_7", "t_nu")
-knitr::kable(out)
+N <- length(y)
+nu <- 7
+sigma2 <- 0.354
+w <- matrix(rgamma(N * M, (nu + 1) /2, (nu + y^2 / sigma2) / 2), M, N,
+            byrow = TRUE)
+
+alllogcondlik <- apply(w, 1, function(wm) logcondlik(y, sigma2, nu, wm))
+
+avgcondD <- -2 * batchMeans(alllogcondlik)
+wmeans <- apply(w, 2, batchMeans)
+estcondD <- sapply(seq_len(nrow(wmeans)), function(j) {
+  -2 * logcondlik(y, sigma2, nu, wmeans[j, ])
+})
+
+pd_C <- avgcondD - estcondD
+DIC_C <- avgcondD + pd_C
+print(range(avgcondD))
 ```
 
-Our MAP approximation is probably rather bad (remember that we are trying
-to find the maximum of a high-dimensional function). Let us try to exploit
-the fact that the conditional maxima of the ws are available in closed form.
+Because the $w_i$ are independent gamma variables given $y_i$, the conditional
+DIC is also available in closed form, which provides a check.
 
 ```{r}
-# Non-normalized negative joint log-posterior, with w replaced by
-# its closed-form conditional mode
-objective <- function(par, y, c0, C0, lambda) {
-  
-  sigma2 <- exp(par[1])     # sigma2 must be positive
-  nu     <- 1 + exp(par[2]) # nu must be > 1 for the conditional mode to exist
-
-  # Conditional mode of w_i | y_i, sigma2, nu
-#  print(round(c(nu, sigma2), 2))
-  w_hat <- (nu - 1) / (nu + y^2 / sigma2)
-
-  # Log likelihood: y | w, sigma2
-  loglik <- sum(dnorm(y, 0, sqrt(sigma2 / w_hat), log = TRUE))
-
-  # Log prior: w | nu
-  log_w_prior <- sum(dgamma(w_hat, nu / 2, nu / 2, log = TRUE))
-
-  # Inverse-Gamma prior for sigma2 (shape c0, rate C0)
-  log_sigma2_prior <- dinvgamma(sigma2, c0, C0, log = TRUE)
-
-  # Exponential prior for nu
-  log_nu_prior <- dexp(nu, lambda, log = TRUE)
-
-  logpost <- loglik + log_w_prior + log_sigma2_prior + log_nu_prior
-
-  -logpost
-}
-
-fit <- optim(log(c(mean(y^2), 7 - 1)), objective, method = "BFGS", 
-             y = y, c0 = c0, C0 = C0, lambda = lambda)
-
-sigma2_hat <- exp(fit$par[1])
-nu_hat     <- 1 + exp(fit$par[2])
-
-w_hat <- (nu_hat - 1) / (nu_hat + y^2 / sigma2_hat)
+a <- (nu + 1) / 2
+b <- (nu + y^2 / sigma2) / 2
+Ew <- a / b
+Elogw <- digamma(a) - log(b)
+avgcondD_exact <- -2 * sum(-log(2 * pi * sigma2) / 2 + Elogw / 2 -
+                             Ew * y^2 / (2 * sigma2))
+estcondD_exact <- -2 * logcondlik(y, sigma2, nu, Ew)
+pd_C_exact <- avgcondD_exact - estcondD_exact
 ```
 
-This doesn't seem to work too well, either. (Thinking a bit about it reveals that the joint mode is degenerate.)
-
-Let's also try with the posterior mean as point estimate.
+The same can be done with other point estimates of $w$. For instance, the
+posterior median (the average deviance is the same as above).
 
 ```{r}
-res <- array(NA_real_, c(2, 4, 10))
-colnames(res) <- c("DIC_C", "pd_C", "DIC_A", "pd_A")
-for (i in 1:nrow(res)) {
-  d <- draws[[i + 1]]
-  
-  # Evaluate the log conditional likelihood at all posterior draws
-  alllogcondlik <- sapply(seq_along(d$sigma2s), function(j) {
-    logcondlik(y, d$sigma2s[j], d$nus[j], d$ws[j, ])
-  })
-  
-  # Compute the average conditional deviance
-  avgcondD <- -2 * batchMeans(alllogcondlik)
-  
-  # Evaluate the log augmented likelihood at all posterior draws
-  alllogauglik <- sapply(seq_along(d$sigma2s), function(j) {
-    logauglik(y, d$sigma2s[j], d$nus[j], d$ws[j, ])
-  })
-  
-  # Evaluate the conditional deviance at the posterior mean
-  sigma2means <- batchMeans(d$sigma2s)
-  numeans <- batchMeans(d$nus)
-  wmeans <- apply(d$ws, 2, batchMeans)
-  
-  estcondD <- rep(NA_real_, dim(res)[3])
-  for (j in seq_len(dim(res)[3])) {
-    estcondD[j] <- -2 * logcondlik(y, sigma2means[j], numeans[j], wmeans[j, ])
-  }
-  
-  # Compute conditional pd and conditional DIC
-  res[i, "pd_C", ] <- avgcondD - estcondD
-  res[i, "DIC_C", ] <- 2 * avgcondD - estcondD
-  
-  # Compute the average augmented deviance
-  avgaugD <- -2 * batchMeans(alllogauglik)
-  
-  # Evaluate the augmented deviance at the posterior mean
-  estaugD <- rep(NA_real_, dim(res)[3])
-  for (j in seq_len(dim(res)[3])) {
-    estaugD[j] <- -2 * logauglik(y, sigma2means[j], numeans[j], wmeans[j, ])
-  }
-  
-  # Compute augmented pd and augmented DIC
-  res[i, "pd_A", ] <- avgaugD - estaugD
-  res[i, "DIC_A", ] <- 2 * avgaugD - estaugD
-}
-mins <- apply(res, 1:2, min)
-maxs <- apply(res, 1:2, max)
-out <- matrix(paste0("[", roun(mins, 2), ", ", roun(maxs, 2), "]"),
-              nrow = dim(res)[1])
-colnames(out) <- colnames(res)
-rownames(out) <- c("t_7", "t_nu")
-knitr::kable(out)
+wmedians <- apply(w, 2, batchMedians)
+estcondD_med <- sapply(seq_len(nrow(wmedians)), function(j) {
+  -2 * logcondlik(y, sigma2, nu, wmedians[j, ])
+})
+
+pd_C_med <- avgcondD - estcondD_med
+DIC_C_med <- avgcondD + pd_C_med
 ```
 
-And the median.
+Or the mode, approximated by the draw with the highest posterior density.
+Given $\nu$ and $\sigma^2$, the posterior density of $w$ is proportional to the
+augmented likelihood. We pick the best draw within each batch.
 
 ```{r}
-res <- array(NA_real_, c(2, 4, 10))
-colnames(res) <- c("DIC_C", "pd_C", "DIC_A", "pd_A")
-for (i in 1:nrow(res)) {
-  d <- draws[[i + 1]]
-  
-  # Evaluate the log conditional likelihood at all posterior draws
-  alllogcondlik <- sapply(seq_along(d$sigma2s), function(j) {
-    logcondlik(y, d$sigma2s[j], d$nus[j], d$ws[j, ])
-  })
-  
-  # Compute the average conditional deviance
-  avgcondD <- -2 * batchMeans(alllogcondlik)
-  
-  # Evaluate the log augmented likelihood at all posterior draws
-  alllogauglik <- sapply(seq_along(d$sigma2s), function(j) {
-    logauglik(y, d$sigma2s[j], d$nus[j], d$ws[j, ])
-  })
-  
-  # Evaluate the conditional deviance at the posterior median
-  sigma2medians <- batchMedians(d$sigma2s)
-  numedians <- batchMedians(d$nus)
-  wmedians <- apply(d$ws, 2, batchMedians)
-  
-  estcondD <- rep(NA_real_, dim(res)[3])
-  for (j in seq_len(dim(res)[3])) {
-    estcondD[j] <- -2 * logcondlik(y, sigma2medians[j], numedians[j],
-                                   wmedians[j, ])
-  }
-  
-  # Compute conditional pd and conditional DIC
-  res[i, "pd_C", ] <- avgcondD - estcondD
-  res[i, "DIC_C", ] <- 2 * avgcondD - estcondD
-  
-  # Compute the average augmented deviance
-  avgaugD <- -2 * batchMeans(alllogauglik)
-  
-  # Evaluate the augmented deviance at the posterior median
-  estaugD <- rep(NA_real_, dim(res)[3])
-  for (j in seq_len(dim(res)[3])) {
-    estaugD[j] <- -2 * logauglik(y, sigma2medians[j], numedians[j],
-                                 wmedians[j, ])
-  }
-  
-  # Compute augmented pd and augmented DIC
-  res[i, "pd_A", ] <- avgaugD - estaugD
-  res[i, "DIC_A", ] <- 2 * avgaugD - estaugD
-}
+alllogauglik <- apply(w, 1, function(wm) logauglik(y, sigma2, nu, wm))
+MAPind <- apply(batches(alllogauglik), 2, which.max)
+estcondD_map <- -2 * batches(alllogcondlik)[cbind(MAPind, seq_along(MAPind))]
 
-mins <- apply(res, 1:2, min)
-maxs <- apply(res, 1:2, max)
-out <- matrix(paste0("[", roun(mins, 2), ", ", roun(maxs, 2), "]"),
-              nrow = dim(res)[1])
-colnames(out) <- colnames(res)
-rownames(out) <- c("t_7", "t_nu")
-knitr::kable(out)
+pd_C_map <- avgcondD - estcondD_map
+DIC_C_map <- avgcondD + pd_C_map
 ```
 
-Finally, we use the actual joint posterior mode of $(\sigma^2, \nu, w_1, \dots,
-w_N)$. We find it through simple (block) coordinate ascent: the conditional
-modes of the $w_i$ and of $\sigma^2$ are available in closed form, and $\nu$
-is updated through a one-dimensional numerical maximization. Note that we
-currently ignore a potential singularity when the $w_i$s approach 0.
+The exact median and mode of the gamma distributions are available as well.
 
 ```{r}
-# If nu is supplied, it is held fixed and only (w, sigma2) are optimized.
+w_median_exact <- qgamma(0.5, a, b)
+w_mode_exact <- (nu - 1) / (nu + y^2 / sigma2)
+estcondD_exact_pt <- c(
+  median = -2 * logcondlik(y, sigma2, nu, w_median_exact),
+  mode = -2 * logcondlik(y, sigma2, nu, w_mode_exact)
+)
+```
+
+We summarize the results. The exact values are shown first, followed by the
+range of the Monte Carlo estimates over the ten batches.
+
+```{r}
+rng <- function(x) paste0("[", roun(min(x), 2), ", ", roun(max(x), 2), "]")
+
+exactD <- c(estcondD_exact, estcondD_exact_pt)
+exactpd <- avgcondD_exact - exactD
+exactDIC <- avgcondD_exact + exactpd
+estD <- list(estcondD, estcondD_med, estcondD_map)
+
+out <- rbind(
+  roun(exactD, 2),
+  sapply(estD, rng),
+  roun(exactpd, 2),
+  sapply(estD, function(e) rng(avgcondD - e)),
+  roun(exactDIC, 2),
+  sapply(estD, function(e) rng(2 * avgcondD - e))
+)
+colnames(out) <- c("mean", "median", "mode")
+rownames(out) <- c("D evaluated at truth", "D evaluated at estimator",
+                   "penalty term", "estimated penalty term",
+                   "DIC", "estimated DIC")
+knitr::kable(out, align = "c")
+```
+
+### Example 12.10: CHF exchange rate data: Testing normal vs. Student t using hierarchical DIC
+
+Before computing conditional and augmented DICs, we implement a simple (block)
+coordinate ascent algorithm to find the joint mode of the posterior: the
+conditional modes of the $w_i$s and of $\sigma^2$ are available in closed form,
+and $\nu$ is updated through a one-dimensional numerical maximization. Note that
+we currently ignore a potential singularity when the $w_i$s approach 0.
+
+```{r}
+# If nu is supplied, it is held fixed and only (w, sigma2) is optimized.
 joint_mode <- function(y, c0, C0, lambda, nu = NULL, tol = 1e-10,
                        maxit = 10000L) {
   fixed_nu <- !is.null(nu)
@@ -753,61 +648,14 @@ knitr::kable(data.frame(model = c("t_7", "t_nu"),
              digits = 3)
 ```
 
-Now we compute the conditional and the augmented DIC at the joint mode.
-
-```{r}
-res <- array(NA_real_, c(2, 4, 10))
-colnames(res) <- c("DIC_C", "pd_C", "DIC_A", "pd_A")
-for (i in 1:nrow(res)) {
-  d <- draws[[i + 1]]
-  
-  # Evaluate the log conditional likelihood at all posterior draws
-  alllogcondlik <- sapply(seq_along(d$sigma2s), function(j) {
-    logcondlik(y, d$sigma2s[j], d$nus[j], d$ws[j, ])
-  })
-  
-  # Compute the average conditional deviance
-  avgcondD <- -2 * batchMeans(alllogcondlik)
-  
-  # Evaluate the log augmented likelihood at all posterior draws
-  alllogauglik <- sapply(seq_along(d$sigma2s), function(j) {
-    logauglik(y, d$sigma2s[j], d$nus[j], d$ws[j, ])
-  })
-  
-  # Evaluate the deviances at the posterior mode (the same for all batches)
-  sigma2_mode <- modes[[i]]$sigma2
-  nu_mode <- modes[[i]]$nu
-  w_mode <- modes[[i]]$w
-  estcondD <- -2 * logcondlik(y, sigma2_mode, nu_mode, w_mode)
-  
-  # Compute conditional pd and conditional DIC
-  res[i, "pd_C", ] <- avgcondD - estcondD
-  res[i, "DIC_C", ] <- 2 * avgcondD - estcondD
-  
-  # Compute the average augmented deviance
-  avgaugD <- -2 * batchMeans(alllogauglik)
-  
-  # Evaluate the augmented deviance at the posterior mode
-  estaugD <- -2 * logauglik(y, sigma2_mode, nu_mode, w_mode)
-  
-  # Compute augmented pd and augmented DIC
-  res[i, "pd_A", ] <- avgaugD - estaugD
-  res[i, "DIC_A", ] <- 2 * avgaugD - estaugD
-}
-
-mins <- apply(res, 1:2, min)
-maxs <- apply(res, 1:2, max)
-out <- matrix(paste0("[", roun(mins, 2), ", ", roun(maxs, 2), "]"),
-              nrow = dim(res)[1])
-colnames(out) <- colnames(res)
-rownames(out) <- c("t_7", "t_nu")
-knitr::kable(out)
-```
-
-The negative $p_D^C$ for the $t_\nu$ model is a symptom of the degenerate joint
-mode: the exponential prior is the only thing that keeps $\nu$ finite, so the
-mode sits at $\nu \approx N / (2\lambda) \approx 11000$ with all $w_i$ close
-to one, far away from the bulk of the posterior.
+Now we can compute the conditional and the augmented DIC. We explore several
+variants. First, we use the posterior draw with the highest density as a
+MAP approximation. Second, as this MAP approximation is possibly rather bad
+(remember that we are trying to find the maximum of a high-dimensional
+function), we also consider the mode found through the (block) coordinate
+ascent algorithm above. Third and fourth, we consider the posterior mean and
+median, approximated through the empirical mean and median of the posterior
+draws, respectively.
 
 To compare the four plug-in points directly, we collect the conditional and the
 augmented DIC (and the corresponding $p_D$) in one table.
@@ -844,12 +692,12 @@ dic_plugin <- function(i, nb = 10L) {
   mode <- modes[[i]]
   plugins <- list(
     "MAP draw" = deviances(d$sigma2s[idx], d$nus[idx], d$ws[idx, , drop = FALSE]),
+    "joint mode" = deviances(rep(mode$sigma2, nb), rep(mode$nu, nb),
+                             matrix(mode$w, nb, length(y), byrow = TRUE)),
     "posterior mean" = deviances(batchMeans(d$sigma2s), batchMeans(d$nus),
                                  apply(d$ws, 2, batchMeans)),
     "posterior median" = deviances(batchMedians(d$sigma2s), batchMedians(d$nus),
-                                   apply(d$ws, 2, batchMedians)),
-    "joint mode" = deviances(rep(mode$sigma2, nb), rep(mode$nu, nb),
-                             matrix(mode$w, nb, length(y), byrow = TRUE))
+                                   apply(d$ws, 2, batchMedians))
   )
 
   do.call(rbind, lapply(plugins, function(p) {
@@ -861,19 +709,20 @@ dic_plugin <- function(i, nb = 10L) {
 
 out <- rbind(dic_plugin(1), dic_plugin(2))
 colnames(out) <- c("DIC_C", "pd_C", "DIC_A", "pd_A")
-rownames(out) <- paste0(rep(c("t_7", "t_nu"), each = 4), ": ",
-                        rep(c("MAP draw", "mean", "median", "joint mode"), 2))
-knitr::kable(out)
+rownames(out) <- paste0(rep(c("MAP draw", "joint mode", "mean", "median"), 2),
+                        ": ", rep(c("t_7", "t_nu"), each = 4))
+n <- nrow(out) / 2
+knitr::kable(out[as.vector(rbind(seq_len(n), (n + 1):(2 * n))), ])
 ```
 
 Only the posterior mean and the posterior median give stable and plausible
 results for both models; the MAP draw is very noisy across batches with $p_D^C$
-close to zero or negative, and the joint mode inflates $p_D$ for $t_7$ and is
-degenerate for $t_\nu$.
+close to zero or negative, and the joint mode found through optimixation
+inflates $p_D$ for $t_7$ and is degenerate for $t_\nu$.
 
 ## Section 12.2.4: Widely applicable information criterion (WAIC)
 
-### Example 12.8: CHF exchange rate data: Testing normal vs. t using WAIC
+### Example 12.?: CHF exchange rate data: Testing normal vs. t using WAIC
 
 ```{r}
 resWAIC <- array(NA_real_, c(3, 6, 10))
@@ -961,14 +810,23 @@ trainends <- seq(2000, length(y) - 1)
 
 Now we run the prediction on the expanding window and evaluate the one-step ahead
 predictive likelihood. For the normal model, this can be done analytically,
-for the Student t model, we need MCMC draws.
+for the Student t model (both with nu fixed and otherwise), we need MCMC draws.
+
+Note that we used a "warm start" in the sense that sample means of posterior
+draws from previous runs are used as starting values for consecutive runs.
 
 ```{r}
 set.seed(seed)
-M <- 100 / mcmcspeedup
+M <- 1000 / mcmcspeedup
 burnin <- 100 / mcmcspeedup
 
-LPDS <- matrix(NA_real_, 2, length(trainends))
+startsigma2_nufix <- var(y[seq_len(trainends[1])]) * (nu - 2) / nu
+startsigma2_nuest <- startsigma2_nufix
+startnu <- nu
+
+nudraws <- matrix(NA_real_, nrow = M, ncol = length(trainends))
+
+LPDS <- matrix(NA_real_, 3, length(trainends))
 for (i in seq_along(trainends)) {
   ytrain <- y[seq_len(trainends[i])]
   Ntrain <- length(ytrain)
@@ -979,10 +837,22 @@ for (i in seq_along(trainends)) {
   C1N <- C10 + 0.5 * sum(ytrain^2)
   LPDS[1, i] <- dstudt(ytest, 0, sqrt(C1N / c1N), 2 * c1N, log = TRUE)
   
-  # Student t model
-  draws <- sampler(ytrain, M, burnin, c30, C30, nu)
+  # Student t model (nu fixed at 7)
+  draws <- sampler(ytrain, M, burnin, c30, C30, nu,
+                   startsigma2 = startsigma2_nufix)
   logpreddraws <- dstudt(ytest, 0, sqrt(draws$sigma2s), draws$nus, log = TRUE)
   LPDS[2, i] <- logmeanexp(logpreddraws)
+  startsigma2_nufix <- mean(draws$sigma2s)
+  
+  # Student t model (nu unknown)
+  res <- sampler2(ytrain, M, burnin, c30, C30, lambda,
+                  startsigma2 = startsigma2_nuest, startnu = startnu)
+  draws <- res$draws
+  logpreddraws <- dstudt(ytest, 0, sqrt(draws$sigma2s), draws$nus, log = TRUE)
+  LPDS[3, i] <- logmeanexp(logpreddraws)
+  startsigma2_nuest <- mean(draws$sigma2s)
+  startnu <- mean(draws$nus)
+  nudraws[, i] <- draws$nus
 }
 ```
 
@@ -990,27 +860,71 @@ Now we compare and visualize.
 
 ```{r, echo = -c(1:2)}
 if (pdfplots) {
-  pdf("12-3_1.pdf", width = 8, height = 4)
+  pdf("12-3_1.pdf", width = 8, height = 7)
 }
-par(mar = c(2.5, 2.5, 0.5, 2.5), mgp = c(1.6, .6, 0))
-logBF <- LPDS[2, ] - LPDS[1, ]
-cumlogBF <- cumsum(logBF)
+par(mar = c(2.8, 2.8, 0.5, 2.8), mgp = c(1.6, .6, 0), mfrow = c(2, 1))
 xs <- trainends + 1
+
 plot(xs, y[xs], col = "darkgrey", xlab = "Time", ylab = "", yaxt = "n",
      type = "l")
-axis(4)
-mtext("CHF-USD daily percentage log returns", side = 4, line = 1.5)
-abline(h = 0, lty = 3, col = "darkgray", lwd = 1.5)
+axis(4, col = "darkgrey", col.axis = "darkgrey")
+mtext("CHF-USD log returns (in %)", side = 4, line = 1.7, col = "darkgrey")
+
 par(new = TRUE)
-plot(xs, cumlogBF, col = rgb(logBF < 0, 0, logBF > 0, .5), type = "b",
-     axes = FALSE, xlab = "", ylab = "", pch = 16, lwd = 2)
+logBF <- LPDS[2, ] - LPDS[1, ]
+cumlogBF <- cumsum(logBF)
+cols <- rgb(logBF < 0, 0, logBF > 0, .5)
+plot(xs, cumlogBF, col = cols, axes = FALSE, xlab = "", ylab = "", pch = 16)
+abline(h = 0, lty = 3, lwd = 1.6)
+cols[abs(logBF) < 0.03 * abs(cumlogBF[length(cumlogBF)])] <- NA
+segments(xs[-length(xs)], cumlogBF[-length(cumlogBF)], xs[-1], cumlogBF[-1],
+         col = cols[-1], lwd = 2)
 axis(2)
-mtext("Cumulative log BF", side = 2, line = 1.5)
-legend("topleft", c(paste0("Log BF > 0 (", round(100 * mean(logBF > 0)), "%)"),
-                    paste0("Log BF < 0 (", round(100 * mean(logBF < 0)), "%)")),
+mtext(expression("Cumulative " * log ~ BF[3:1]), side = 2, line = 1.7)
+legend("topleft",
+       legend = list(
+         bquote(widehat(plain(LPDS))[t](M[3]) > widehat(plain(LPDS))[t](M[1]) ~
+                "(" * .(round(100 * mean(logBF > 0))) * "%)"),
+         bquote(widehat(plain(LPDS))[t](M[3]) < widehat(plain(LPDS))[t](M[1]) ~
+                "(" * .(round(100 * mean(logBF < 0))) * "%)")),
+       col = rgb(c(0, 1), 0, c(1, 0), .5), pch = 16, lty = 1, lwd = 2)
+
+quants <- apply(nudraws, 2, quantile, c(0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95))
+plot(NULL, xlim = range(xs), ylim = range(quants), xlab = "Time", ylab = "",
+     yaxt = "n")
+pxs <- c(xs[1], xs, rev(xs))
+polygon(pxs, c(quants["25%", 1], quants["75%", ], rev(quants["25%", ])),
+        col = rgb(0, 0, 0, .2), border = NA)
+polygon(pxs, c(quants["10%", 1], quants["90%", ], rev(quants["10%", ])),
+        col = rgb(0, 0, 0, .2), border = NA)
+polygon(pxs, c(quants["5%", 1], quants["95%", ], rev(quants["5%", ])),
+        col = rgb(0, 0, 0, .2), border = NA)
+axis(4, col = "darkgrey", col.axis = "darkgrey")
+mtext(expression("Credible intervals of " * p(nu * "|" * bold(y))), side = 4,
+      line = 1.7, col = "darkgrey")
+abline(h = 7, lty = 3, col = "darkgray", lwd = 1.5)
+
+par(new = TRUE)
+logBF <- LPDS[3, ] - LPDS[2, ]
+cumlogBF <- cumsum(logBF)
+cols <- rgb(logBF < 0, 0, logBF > 0, .5)
+plot(xs, cumlogBF, col = cols, axes = FALSE, xlab = "", ylab = "", pch = 16)
+cols[abs(logBF) < 0.03 * abs(cumlogBF[length(cumlogBF)])] <- NA
+segments(xs[-length(xs)], cumlogBF[-length(cumlogBF)], xs[-1], cumlogBF[-1],
+         col = cols[-1], lwd = 2)
+axis(2)
+mtext(expression("Cumulative " * log ~ BF[4:3]), side = 2, line = 1.7)
+abline(h = 0, lty = 3, lwd = 1.5)
+legend("topright",
+       legend = list(
+         bquote(widehat(plain(LPDS))[t](M[4]) > widehat(plain(LPDS))[t](M[3]) ~
+                "(" * .(round(100 * mean(logBF > 0))) * "%)"),
+         bquote(widehat(plain(LPDS))[t](M[4]) < widehat(plain(LPDS))[t](M[3]) ~
+                "(" * .(round(100 * mean(logBF < 0))) * "%)")),
        col = rgb(c(0, 1), 0, c(1, 0), .5), pch = 16, lty = 1, lwd = 2)
 ```
 
+<<<<<<< HEAD
 # Section 12.4: Comparative model assessment through scoring rules
 
 ## Section 12.4.1: Posterior predictive model checking
@@ -1064,3 +978,42 @@ points(xcoord , 0.01,  col="red", cex=1.5,pch=19)
 
 text(5,0.3,labels="observed")
 arrows(4.98,0.28,xcoord+0.02, 0.02, length=0.1 )
+=======
+### Example 12.?: CHF exchange rate data: XXX
+
+```{r}
+N0 <- 1
+c0 <- 2.5
+C0 <- 1.5
+N <- length(y)
+mu <- c(0, cumsum(y[-N]) / (N0 + 1:(N - 1)))
+cTm1 <- c0 + 0:(N - 1) / 2
+CTm1 <- C0 + (c(0, cumsum(y[-N]^2)) - (N0 + 0:(N - 1)) * mu^2) / 2
+sigma2 <- CTm1 * (N0 + 1:N) / ((N0 + 0:(N - 1)) * cTm1)
+LPDS <- dstudt(y, mu, sqrt(sigma2), 2 * cTm1, log = TRUE)
+# Gaussian with the same mean and variance as the Student t predictive
+pLPDS1 <- dnorm(y, mu, sqrt(sigma2 * cTm1 / (cTm1 - 1)), log = TRUE)
+# Gaussian plug-in: posterior mean of sigma^2 as the variance
+pLPDS2 <- dnorm(y, mu, sqrt(CTm1 / (cTm1 - 1)), log = TRUE)
+
+knitr::kable(data.frame(
+  predictive = c("Student t", "Gaussian, same moments",
+                 "Gaussian plug-in (posterior mean of sigma^2)"),
+  LPDS = c(sum(LPDS), sum(pLPDS1), sum(pLPDS2))),
+  digits = 3)
+```
+
+```{r, echo = -c(1:2)}
+if (pdfplots) {
+  pdf("12-3_2.pdf", width = 8, height = 4)
+}
+par(mar = c(2.5, 2.8, 0.5, 0.5), mgp = c(1.6, .6, 0), mfrow = c(1, 1))
+cumdiffs <- cbind(cumsum(LPDS - pLPDS1), cumsum(LPDS - pLPDS2))
+matplot(cumdiffs, type = "l", lty = 1, lwd = 1.5, col = 1:2, xlab = "Time",
+        ylab = "Cumulative LPDS difference")
+abline(h = 0, lty = 3)
+legend("topleft", c("Student t - Gaussian, same moments",
+                    "Student t - Gaussian plug-in"),
+       col = 1:2, lty = 1, lwd = 1.5, cex = 0.8)
+```
+>>>>>>> 66923e28d05fee1aed9ab6c93a1e47b1e10624ea
