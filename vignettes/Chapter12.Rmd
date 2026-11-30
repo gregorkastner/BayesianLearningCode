@@ -978,7 +978,7 @@ points(xcoord , 0.01,  col="red", cex=1.5,pch=19)
 
 text(5,0.3,labels="observed")
 arrows(4.98,0.28,xcoord+0.02, 0.02, length=0.1 )
-=======
+```
 ### Example 12.?: CHF exchange rate data: XXX
 
 ```{r}
@@ -1016,4 +1016,3 @@ legend("topleft", c("Student t - Gaussian, same moments",
                     "Student t - Gaussian plug-in"),
        col = 1:2, lty = 1, lwd = 1.5, cex = 0.8)
 ```
->>>>>>> 66923e28d05fee1aed9ab6c93a1e47b1e10624ea
