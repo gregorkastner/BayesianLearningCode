@@ -1018,7 +1018,68 @@ legend("topright",
 
 ![](Chapter12_files/figure-html/unnamed-chunk-38-1.png)
 
-#### Example 12.?: CHF exchange rate data: XXX
+\<\<\<\<\<\<\< HEAD \# Section 12.4: Comparative model assessment
+through scoring rules
+
+### Section 12.4.1: Posterior predictive model checking
+
+#### Example 12.12: Road saftey data: Bayesian Model criticism
+
+We use the senior data to show poserior predictive model checking. We
+first consider the overdispersion statistic
+$`T_o(\mathbf{y})=s12_y-\bar{y}`$.
+
+``` r
+
+data("accidents", package = "BayesianLearningCode")
+y <- accidents[, "seniors_accidents"]
+N=length(y)
+
+a0=1
+b0=0
+
+aN <- sum(y) +a0
+bN <- length(y)+b0
+mu <- aN / bN
+
+Nf <- 50000
+set.seed(5)
+yfs <- matrix(rnbinom(N*Nf, size = aN, mu = mu), ncol = Nf)
+
+par(mfrow = c(1, 1))
+Tyf <- apply(yfs,2,var)- colMeans(yfs)
+Tobs <- var(y)-mean(y)
+
+plot(density(Tyf), xlab="T(y_f)", ylab="", main="")
+points(Tobs, 0, col="red", cex=1.2,pch=19)
+text(1.5,0.3,labels="observed")
+arrows(1.48,0.28,Tobs+0.01, 0.01, length=0.1 )
+```
+
+![](Chapter12_files/figure-html/unnamed-chunk-39-1.png)
+
+``` r
+
+(p<- sum(Tyf> Tobs)/Nf)
+#> [1] 0.03732
+```
+
+Next we consider the excess zero statistics.
+
+``` r
+
+Tobs<- sum(y==0)
+
+bp <- barplot(table(Tyf)/Nf, space=0.7 ,ylim=c(0,0.4), xlab="zeros",col="blue")
+xcoord<-bp[which(names(table(Tyf))==rep(as.character(Tobs),8))]
+points(xcoord , 0.01,  col="red", cex=1.5,pch=19)
+
+text(5,0.3,labels="observed")
+arrows(4.98,0.28,xcoord+0.02, 0.02, length=0.1 )
+```
+
+![](Chapter12_files/figure-html/unnamed-chunk-40-1.png) \### Example
+12.?: CHF exchange rate data: XXX
 
 ``` r
 
@@ -1043,11 +1104,11 @@ knitr::kable(data.frame(
   digits = 3)
 ```
 
-| predictive                                   |      LPDS |
-|:---------------------------------------------|----------:|
-| Student t                                    | -3458.848 |
-| Gaussian, same moments                       | -3461.501 |
-| Gaussian plug-in (posterior mean of sigma^2) | -3461.753 |
+| predictive                                   |     LPDS |
+|:---------------------------------------------|---------:|
+| Student t                                    | -458.657 |
+| Gaussian, same moments                       | -475.944 |
+| Gaussian plug-in (posterior mean of sigma^2) | -500.229 |
 
 ``` r
 
@@ -1060,4 +1121,4 @@ legend("topleft", c("Student t - Gaussian, same moments",
        col = 1:2, lty = 1, lwd = 1.5, cex = 0.8)
 ```
 
-![](Chapter12_files/figure-html/unnamed-chunk-40-1.png)
+![](Chapter12_files/figure-html/unnamed-chunk-42-1.png)
