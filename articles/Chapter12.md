@@ -1018,8 +1018,7 @@ legend("topright",
 
 ![](Chapter12_files/figure-html/unnamed-chunk-38-1.png)
 
-\<\<\<\<\<\<\< HEAD \# Section 12.4: Comparative model assessment
-through scoring rules
+## Section 12.4: Comparative model assessment through scoring rules
 
 ### Section 12.4.1: Posterior predictive model checking
 
@@ -1033,7 +1032,19 @@ $`T_o(\mathbf{y})=s12_y-\bar{y}`$.
 
 data("accidents", package = "BayesianLearningCode")
 y <- accidents[, "seniors_accidents"]
-N=length(y)
+N <- length(y)
+My <- mean(y)
+Vy <- var(y)
+
+Tobs <-Vy-My
+
+T1 <- sqrt(N)*Tobs/(sqrt(Vy*(1+Vy)))
+print(c(T1,1-pnorm(T1)))
+#> [1] 2.11550199 0.01719359
+
+T2 <- sqrt(N)*Tobs/(sqrt(My*(1+My)))
+print(c(T2,1-pnorm(T2)))
+#> [1] 2.498127491 0.006242564
 
 a0=1
 b0=0
@@ -1048,12 +1059,11 @@ yfs <- matrix(rnbinom(N*Nf, size = aN, mu = mu), ncol = Nf)
 
 par(mfrow = c(1, 1))
 Tyf <- apply(yfs,2,var)- colMeans(yfs)
-Tobs <- var(y)-mean(y)
 
 plot(density(Tyf), xlab="T(y_f)", ylab="", main="")
 points(Tobs, 0, col="red", cex=1.2,pch=19)
 text(1.5,0.3,labels="observed")
-arrows(1.48,0.28,Tobs+0.01, 0.01, length=0.1 )
+arrows(1.48,0.28,Tobs+0.01, 0.01, length=0.1)
 ```
 
 ![](Chapter12_files/figure-html/unnamed-chunk-39-1.png)
