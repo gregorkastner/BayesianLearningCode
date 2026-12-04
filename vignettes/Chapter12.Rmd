@@ -808,8 +808,8 @@ draw from previous runs are used as starting values for consecutive runs.
 
 ```{r}
 nu <- 7
-c10 <- c30 <- 1.5
-C10 <- C30 <- 2.5
+c10 <- c30 <- 2.5
+C10 <- C30 <- 1.5
 
 set.seed(seed)
 M <- 1000 / mcmcspeedup
