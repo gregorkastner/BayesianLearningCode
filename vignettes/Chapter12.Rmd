@@ -276,7 +276,7 @@ knitr::kable(t(res), digits = 2)
 
 ### Example 12.6: CHF exchange rate data: Testing normal vs. t using DIC
 
-We will store the MCMC draws of the three models in questions.
+We will store the MCMC draws of the three models in question.
 
 ```{r}
 draws <- vector("list", 3)
@@ -717,7 +717,7 @@ knitr::kable(out[as.vector(rbind(seq_len(n), (n + 1):(2 * n))), ])
 
 Only the posterior mean and the posterior median give stable and plausible
 results for both models; the MAP draw is very noisy across batches with $p_D^C$
-close to zero or negative, and the joint mode found through optimixation
+close to zero or negative, and the joint mode found through optimization
 inflates $p_D$ for $t_7$ and is degenerate for $t_\nu$.
 
 ## Section 12.2.4: Widely applicable information criterion (WAIC)
@@ -959,16 +959,15 @@ legend("topleft", c("Student t - Gaussian, same moments",
 
 ## Section 12.4.1: Posterior predictive model checking
 
-### Example 12.12: Road saftey data: Bayesian Model criticism
+### Example 12.12: Road safety data: Bayesian Model criticism
 
 We use the senior data to show posterior predictive model checking. We first 
 consider the overdispersion statistic $T_o(\mathbf{y})=s12_y-\bar{y}$.
 
-```{r, echo = -c(1:2)}
+```{r, echo = -c(1)}
 if (pdfplots) {
   pdf("12-4_1a.pdf", width = 5, height = 6)
 }
-
 data("accidents", package = "BayesianLearningCode")
 y <- accidents[, "seniors_accidents"]
 N <- length(y)
