@@ -1450,8 +1450,9 @@ logBF_R1G <- numeric(2)
 for (i in 1:2) {
     gamma <- gammas[i]
     logBF_R1G[i] <- lbeta(gamma, gamma) -
-        lbeta(gamma + Ng_hk[["male"]]["1", "0"],
-              gamma + Ng_hk[["male"]]["1", "2"])
+      lbeta(gamma + Ng_hk[["male"]]["1", "0"],
+            gamma + Ng_hk[["male"]]["1", "2"]) -
+      (Ng_hk[["male"]]["1", "0"] + Ng_hk[["male"]]["1", "2"]) * log(2)
 }
 ```
 
