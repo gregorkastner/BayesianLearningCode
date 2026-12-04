@@ -1,12 +1,5 @@
 # Chapter 13: Principles in Computational Bayesian Inference
 
-``` r
-
-pdfplots <- FALSE # default: FALSE; set this to TRUE only if you like pdf figures
-mcmcspeedup <- 10L # default: 1L; set this to something higher for fewer draws
-seed <- 42 # for reproducability
-```
-
 ## Section 13.1: Obtaining i.i.d. Posterior Draws
 
 ## Section 13.2: Integration Methods for Bayesian Inference
@@ -16,7 +9,7 @@ seed <- 42 # for reproducability
 #### Example 13.8: Road Safety data: Laplace Approximation of Marginal likelihoods
 
 We follow up on Example 8.8 where we fitted two Poisson regression
-models to the monthly counts of children aged 6–10 that were killed and
+models to the monthly counts of children aged 6-10 that were killed and
 seriously injured in Linz. In both models we included an effect of the
 legal intervention. In the first model we additionally included a dummy
 variable for the holiday months July and August, whereas in the second
@@ -56,19 +49,19 @@ logmarlik_poisson <- function(y, X, e, b0 = 0, B0 = 100, t.max = 20) {
   N <- length(y)
   d <- ncol(X)
 
-  if(length(b0==1)){
-      b0<- rep(0,d)
-  }
+  b0 <- rep(b0, length.out = d)
   
-  if(length(B0)==1){
-    B0 <- diag(B0, ncol=d, nrow=d)
+  if (length(B0) == 1) {
+      B0.inv <- diag(1 / B0, ncol = d, nrow = d)
+      B0 <- diag(B0, ncol = d, nrow = d)
+  } else {
+      B0.inv <- solve(B0)
   }
-  B0.inv <- solve(B0)
 
   # determine the MAP
-  beta_new <- matrix(c(log(mean(y/e)),rnorm(d - 1)/10), nrow = d)
-  if(is.nan(beta_new[1])){
-    beta.new[1]<- log(mean(y)/mean(e))
+  beta_new <- matrix(c(log(mean(y/e)), rnorm(d - 1)/10), nrow = d)
+  if (is.nan(beta_new[1])) {
+    beta.new[1] <- log(mean(y)/mean(e))
   }
 
   XtXi <- lapply(seq_len(N), function(i) tcrossprod(X[i,]))
@@ -77,7 +70,7 @@ logmarlik_poisson <- function(y, X, e, b0 = 0, B0 = 100, t.max = 20) {
     beta_old <- beta_new
 
     rate <- e * exp(X %*% beta_old)
-    score <- t(crossprod(y - rate, X) - t(beta_old - b0) %*% B0.inv)
+    score <- t(crossprod(y - rate, X) - crossprod(beta_old - b0, B0.inv))
 
     H <- -B0.inv
     for (i in seq_len(N)) {
@@ -97,11 +90,12 @@ logmarlik_poisson <- function(y, X, e, b0 = 0, B0 = 100, t.max = 20) {
   }
   qvar <- -solve(H)
 
-  loglik<- sum(y*log(rate) - lgamma(y+1) - rate)
-  lpri <-  mvtnorm::dmvnorm(t(qmean), mean = b0, sigma = B0,log = TRUE)
-
-  lmarlik<-loglik+lpri+d/2*log(2*pi)+log(sqrt(det(qvar)))
-  return(res=list(beta.post=qmean,var.beta=qvar, lmarlik=lmarlik))
+  # Determine the log marginal likelihood
+  loglik <- sum(y*log(rate) - lgamma(y+1) - rate)
+  logprior <-  mvtnorm::dmvnorm(t(qmean), mean = b0, sigma = B0, log = TRUE)
+  lmarlik <- loglik + logprior + d/2 * log(2*pi) + log(sqrt(det(qvar)))
+  
+  return(res = list(beta.post = qmean, var.beta = qvar, lmarlik = lmarlik))
 }
 ```
 
@@ -111,7 +105,7 @@ for both models.
 ``` r
 
 res1 <- logmarlik_poisson(y, X, e, b0 = 0, B0 = 100)
-res2 <- logmarlik_poisson(y, X_large, e, b0 =0, B0 = 100)
+res2 <- logmarlik_poisson(y, X_large, e, b0 = 0, B0 = 100)
 print(c(res1$lmarlik, res2$lmarlik))
 #>      rate      rate 
 #> -312.8341 -342.2533
@@ -122,10 +116,10 @@ print(c(res1a$lmarlik, res2a$lmarlik))
 #>      rate      rate 
 #> -312.4534 -330.4334
 
-d<- dim(X)[2]
-dl<- dim(X_large)[2]
-res1b <- logmarlik_poisson(y, X, e, b0 = 0, B0 = diag(c(100, rep(1,d-1))) )
-res2b <- logmarlik_poisson(y, X_large, e, b0 =0, B0 =  diag(c(100, rep(1,dl-1))))
+d <- ncol(X)
+dl<- ncol(X_large)
+res1b <- logmarlik_poisson(y, X, e, b0 = 0, B0 = diag(c(100, rep(1, d-1))) )
+res2b <- logmarlik_poisson(y, X_large, e, b0 =0, B0 =  diag(c(100, rep(1, dl-1))))
 print(c(res1b$lmarlik, res2b$lmarlik))
 #>      rate      rate 
 #> -308.6131 -315.9575
