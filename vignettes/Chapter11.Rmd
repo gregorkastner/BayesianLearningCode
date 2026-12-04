@@ -257,10 +257,11 @@ varselreg_gunif <- function(y, X, burnin = 1000L, M = 50000L / mcmcspeedup) {
   k_gamma <- sum(gamma_old)
   X_gamma <- X
 
-  BN_gamma <- solve(((1+g)/g) * crossprod(X_gamma))
+  BN_gamma <- solve(((1 + g) / g) * crossprod(X_gamma))
   R2_gamma <- (t(y) %*% X_gamma %*% BN_gamma %*% t(X_gamma) %*% y) / Nvary
 
-  lmarlik_old <- (N-k_gamma-1)/2 * log(1+g) - (N/2) * log(1+g*(1-R2_gamma))
+  lmarlik_old <- (N - k_gamma - 1)/2 * log(1 + g) - (N / 2) *
+    log(1 + g * (1 - R2_gamma))
 
   for (m in seq_len(burnin + M)) {
     gamma_proposed <- gamma_old
@@ -278,8 +279,8 @@ varselreg_gunif <- function(y, X, burnin = 1000L, M = 50000L / mcmcspeedup) {
       R2_gamma <- (yX_gamma %*% BN_gamma %*% t(yX_gamma)) / Nvary
    }
 
-   lmarlik_proposed <- (N-kgamma-1)/2 * log(1+g) -
-     (N-1)/2 * log(1+g*(1-R2_gamma))
+   lmarlik_proposed <- (N - kgamma - 1) / 2 * log(1 + g) -
+     (N - 1) / 2 * log(1 + g * (1 - R2_gamma))
 
    # Compute acceptance probability and decide on acceptance
    log_acc <- lmarlik_proposed - lmarlik_old
