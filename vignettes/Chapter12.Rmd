@@ -793,16 +793,7 @@ kurtosis <- N * sum(y^4) / sum(y^2)^2
 
 ### Example 12.?: CHF exchange rate data: Testing normal vs. t using LPDS
 
-We first set the prior parameters as in Example 10.9.
-
-```{r}
-nu <- 7
-c10 <- c30 <- 3
-C10 <- 3
-C30 <- (nu - 2) / nu * C10
-```
-
-Next, we define our expanding estimation window.
+First, we define our expanding estimation window.
 
 ```{r}
 trainends <- seq(2000, length(y) - 1)
@@ -816,6 +807,10 @@ Note that we used a "warm start" in the sense that the last posterior
 draw from previous runs are used as starting values for consecutive runs.
 
 ```{r}
+nu <- 7
+c10 <- c30 <- 1.5
+C10 <- C30 <- 2.5
+
 set.seed(seed)
 M <- 1000 / mcmcspeedup
 burnin <- 100 / mcmcspeedup
@@ -889,20 +884,18 @@ legend("topleft",
                 "(" * .(round(100 * mean(logBF < 0))) * "%)")),
        col = rgb(c(0, 1), 0, c(1, 0), .5), pch = 16, lty = 1, lwd = 2)
 
-quants <- apply(nudraws, 2, quantile, c(0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95))
+quants <- apply(nudraws, 2, quantile, c(0.05, 0.25, 0.5, 0.75,  0.95))
 plot(NULL, xlim = range(xs), ylim = range(quants), xlab = "Time", ylab = "",
      yaxt = "n")
 pxs <- c(xs[1], xs, rev(xs))
 polygon(pxs, c(quants["25%", 1], quants["75%", ], rev(quants["25%", ])),
-        col = rgb(0, 0, 0, .2), border = NA)
-polygon(pxs, c(quants["10%", 1], quants["90%", ], rev(quants["10%", ])),
-        col = rgb(0, 0, 0, .2), border = NA)
+        col = rgb(0, 100/255, 0, .4), border = NA)
 polygon(pxs, c(quants["5%", 1], quants["95%", ], rev(quants["5%", ])),
-        col = rgb(0, 0, 0, .2), border = NA)
-axis(4, col = "darkgrey", col.axis = "darkgrey")
+        col = rgb(0, 100/255, 0, .4), border = NA)
+axis(4, col = "darkgreen", col.axis = "darkgreen")
 mtext(expression("Credible intervals of " * p(nu * "|" * bold(y))), side = 4,
-      line = 1.7, col = "darkgrey")
-abline(h = 7, lty = 3, col = "darkgray", lwd = 1.5)
+      line = 1.7, col = "darkgreen")
+abline(h = 7, lty = 3, col = "darkgreen", lwd = 1.5)
 
 par(new = TRUE)
 logBF <- LPDS[3, ] - LPDS[2, ]
@@ -961,8 +954,6 @@ legend("topleft", c("Student t - Gaussian, same moments",
                     "Student t - Gaussian plug-in"),
        col = 1:2, lty = 1, lwd = 1.5, cex = 0.8)
 ```
-
-
 
 # Section 12.4: Comparative model assessment through scoring rules
 
