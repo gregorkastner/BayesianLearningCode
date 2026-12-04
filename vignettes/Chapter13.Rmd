@@ -3,7 +3,7 @@ title: "Chapter 13: Principles in Computational Bayesian Inference"
 output: rmarkdown::html_vignette
 vignette: >
   %\VignetteEncoding{UTF-8}
-  %\VignetteIndexEntry{Chapter 13: Principles in Computational Bayesian Inference
+  %\VignetteIndexEntry{Chapter 13: Principles in Computational Bayesian Inference}
   %\VignetteEngine{knitr::rmarkdown}
 editor_options: 
   chunk_output_type: console
