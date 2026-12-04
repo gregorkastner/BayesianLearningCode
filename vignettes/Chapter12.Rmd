@@ -870,7 +870,6 @@ logBF <- LPDS[2, ] - LPDS[1, ]
 cumlogBF <- cumsum(logBF)
 cols <- rgb(logBF < 0, 0, logBF > 0, .5)
 plot(xs, cumlogBF, col = cols, axes = FALSE, xlab = "", ylab = "", pch = 16)
-abline(h = 0, lty = 3, lwd = 1.6)
 cols[abs(logBF) < 0.03 * abs(cumlogBF[length(cumlogBF)])] <- NA
 segments(xs[-length(xs)], cumlogBF[-length(cumlogBF)], xs[-1], cumlogBF[-1],
          col = cols[-1], lwd = 2)
@@ -907,7 +906,6 @@ segments(xs[-length(xs)], cumlogBF[-length(cumlogBF)], xs[-1], cumlogBF[-1],
          col = cols[-1], lwd = 2)
 axis(2)
 mtext(expression("Cumulative " * log ~ BF[4:3]), side = 2, line = 1.7)
-abline(h = 0, lty = 3, lwd = 1.5)
 legend("topright",
        legend = list(
          bquote(widehat(plain(LPDS))[t](M[4]) > widehat(plain(LPDS))[t](M[3]) ~
