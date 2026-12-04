@@ -375,13 +375,6 @@ sampler2 <- function(y, M, burnin, c0, C0, lambda, startsigma2 = var(y),
 
   accepts <- 0L
   for (m in 1:(burnin + M)) {
-    # sample w (W-DA)
-    w <- rgamma(N, (nu + 1) /2, (nu + y^2 / sigma2) / 2)
-  
-    # sample sigma^2 (S-DA)
-    CN <- C0 + crossprod(sqrt(w) * y) / 2
-    sigma2 <- rinvgamma(1, cN, CN)
-
     # sample nu (N-MH)
     nuprop <- exp(rnorm(1, log(nu), cnu))
     logR <- loglik(y, sigma2, nuprop) -
@@ -395,6 +388,13 @@ sampler2 <- function(y, M, burnin, c0, C0, lambda, startsigma2 = var(y),
       nu <- nuprop
       if (m > burnin) accepts <- accepts + 1L
     }
+    
+    # sample w (W-DA)
+    w <- rgamma(N, (nu + 1) /2, (nu + y^2 / sigma2) / 2)
+  
+    # sample sigma^2 (S-DA)
+    CN <- C0 + crossprod(sqrt(w) * y) / 2
+    sigma2 <- rinvgamma(1, cN, CN)
 
     # store the results
     if (m > burnin && (m - burnin) %% thin == 0L) {
