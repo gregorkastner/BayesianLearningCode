@@ -812,8 +812,8 @@ Now we run the prediction on the expanding window and evaluate the one-step ahea
 predictive likelihood. For the normal model, this can be done analytically,
 for the Student t model (both with nu fixed and otherwise), we need MCMC draws.
 
-Note that we used a "warm start" in the sense that sample means of posterior
-draws from previous runs are used as starting values for consecutive runs.
+Note that we used a "warm start" in the sense that the last posterior
+draw from previous runs are used as starting values for consecutive runs.
 
 ```{r}
 set.seed(seed)
@@ -842,7 +842,7 @@ for (i in seq_along(trainends)) {
                    startsigma2 = startsigma2_nufix)
   logpreddraws <- dstudt(ytest, 0, sqrt(draws$sigma2s), draws$nus, log = TRUE)
   LPDS[2, i] <- logmeanexp(logpreddraws)
-  startsigma2_nufix <- mean(draws$sigma2s)
+  startsigma2_nufix <- tail(draws$sigma2s, 1)
   
   # Student t model (nu unknown)
   res <- sampler2(ytrain, M, burnin, c30, C30, lambda,
@@ -850,9 +850,9 @@ for (i in seq_along(trainends)) {
   draws <- res$draws
   logpreddraws <- dstudt(ytest, 0, sqrt(draws$sigma2s), draws$nus, log = TRUE)
   LPDS[3, i] <- logmeanexp(logpreddraws)
-  startsigma2_nuest <- mean(draws$sigma2s)
-  startnu <- mean(draws$nus)
-  nudraws[, i] <- draws$nus
+  startsigma2_nuest <- tail(draws$sigma2s, 1)
+  startnu <- tail(draws$nus, 1)
+  nudraws[, i] <- draws$nus # Store all nu draws for later comparison
 }
 ```
 
