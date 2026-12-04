@@ -46,7 +46,7 @@ logmarlik_reg <- function(y, X, a0, A0, B0, c0, C0, gammas) {
   N <- length(y)
   
   cN <- c0 + N / 2
-  const <- (- N / 2) * log(2*pi) + lgamma(cN) - lgamma(c0) + c0 * log(C0)
+  const <- -(N / 2) * log(2 * pi) + lgamma(cN) - lgamma(c0) + c0 * log(C0)
   
   nmod <- nrow(gammas)
   lmarlik <- rep(NA_real_, nmod)
@@ -93,8 +93,11 @@ colnames(gammas) <- colnames(X)
 We specify the prior parameters and compute the log marginal likelihoods.
 
 ```{r}
-a0 <- 0; A0 <- 10000; B0 <- 1
-c0 <- 2.5; C0 <- 1.5
+a0 <- 0
+A0 <- 10000
+B0 <- 1
+c0 <- 2.5
+C0 <- 1.5
 logmarliks <- logmarlik_reg(y, X, a0, A0, B0, c0, C0, gammas) 
 ```
 
@@ -232,6 +235,7 @@ for (j in 1:p) {
 }
 PIP
 ```
+
 ### Example 11.5: Marginal likelihoods when the error variance is known
 
 [no code]
@@ -591,7 +595,7 @@ estimates_unif <- estimates_gprior(y, X, gammas_unique, n_gamma)
 estimates_hier <- estimates_gprior(y, X, gammas_unique_hier, n_gamma_hier)
 ```
 
-We determine the mean and the 2.5\% and 97.\% quantiles under both
+We determine the mean and the 2.5\% and 97.5\% quantiles under both
 priors and provide results in a table (left: uniform prior, right:
 hierarchical prior).
 
@@ -607,17 +611,25 @@ res_unif <- with(estimates_unif, t(apply(cbind(beta_post, sigma2_post),
 rownames(res_unif) <- c(covs, "sigma2")
 res_hier <- with(estimates_hier, t(apply(cbind(beta_post, sigma2_post),
   2, res_mcmc)))
-knitr::kable(cbind(res_unif, res_hier), digit = 2)
+knitr::kable(cbind(res_unif, res_hier), digits = 2)
 ```
 
-Even if we are estimating a slightly different model, we may compare this table with the result reported under the horseshoe prior in Chapter 6 in Table 6.2. The 95\% credible intervals of the effects of _Screens_, _Vol-4-6_ and _Vol-1-3_ are rather similar and do not contain zero,  whereas zero is clearly included in the 95\%
-credible intervals of the effects of _Comedy_, _Thriller_ and _S-4-6_. The  lower bounds of the credible intervals are close to zero or zero for the effects of   _Budget_ and _Weeks_ and only for the effect of _S-1-3_ there is some discrepancy:  under the horseshoe prior zero is clearly included in the credible interval, whereas  the lower bound under is close respectively  at zero under the BMA priors. 
+Even if we are estimating a slightly different model, we may compare this table
+with the result reported under the horseshoe prior in Chapter 6 in Table 6.2.
+The 95\% credible intervals of the effects of _Screens_, _Vol-4-6_, and
+_Vol-1-3_ are rather similar and do not contain zero, whereas zero is clearly
+included in the 95\% credible intervals of the effects of _Comedy_, _Thriller_,
+and _S-4-6_. The  lower bounds of the credible intervals are close to zero for
+the effects of _Budget_ and _Weeks_.  Only for the effect of _S-1-3_
+there is some discrepancy: under the horseshoe prior, zero is clearly included
+in the credible interval, whereas the lower bound under the BMA priors is (close
+to) zero.
 
 # Section 11.3: Model selection beyond standard regression analysis
 
 ## Section 11.3.1: Marginal likelihoods under transformed outcome variables
 
-### Example 11.10 Movie data: Model comparison under log transformations
+### Example 11.10: Movie data: Model comparison under log transformations
 
 We first compute the marginal likelihoods for the model of sales and
 that of log(sales) in Example 6.3 and then we apply the correction
@@ -789,7 +801,7 @@ knitr::kable(cbind(gammas_unique, phat_gamma = n_gamma/M)[io[1:5], ],
 ```
 
 From the barplot of the PIPs we see that the irrelevant covariates have a 
-PiP close to zero whereas the other covariates are included with a very high 
+PIP close to zero whereas the other covariates are included with a very high 
 probability.
 
 ```{r}
@@ -909,7 +921,7 @@ Now we are ready to reproduce the results in the book.
 
 ### Example 11.12: US GDP data: Qualitative model-order selection
 
-We obtain draws and parameters for four AR models under the semi-conjugate
+We obtain draws and parameters for five AR models under the semi-conjugate
 prior.
 
 ```{r}
@@ -1079,7 +1091,7 @@ knitr::kable(t(round(cbind(unif = probs_unif, penalized = probs_pen), 3)))
 
 Let us check for stationarity of the exchange rate data. First, we load the
 data and visualize it as well as its empirical ACF. We do the same for the
-absolute returns.
+log returns.
 
 ```{r, echo = -c(1:2), fig.width = 8, fig.height = 3}
 if (pdfplots) {
@@ -1102,7 +1114,7 @@ This clearly hints at non-stationarity of the exchange rate series and at
 (first order) stationarity of the returns.
 
 
-### Example 11.16 CHF exchange rate data: Exploring unit roots
+### Example 11.16: CHF exchange rate data: Exploring unit roots
 
 To check more formally, we fit AR(p) models to both.
 
@@ -1329,7 +1341,8 @@ Now we can compute and print the table.
 ```{r}
 prob <- logML2post(logML)
 tab <- cbind(logML[1, ], prob[1, ], logML[2, ], prob[2, ])
-dimnames(tab) <- list("Lag order" = seq_len(ncol(logML)), NULL)
+dimnames(tab) <- list("Lag order" = seq_len(ncol(logML)),
+                      c("logML(M_G)", "P(M_G)", "logML(M_DF)", "P(M_DF)"))
 knitr::kable(tab, digits = 2)
 ```
 
@@ -1439,15 +1452,14 @@ unrestricted two-group model:
 
 ```{r}
 logmarglikR1 <- logmarglikMG + logBF_R1G
-res <- rbind(res,
-             MR1 = c(logmarglikR1, logBF_R1G))
+res <- rbind(res, MR1 = c(logmarglikR1, logBF_R1G))
 res["MR1", ]
 ```
 
 Results suggest strong evidence for the restricted model, regardless of the
 prior on $\gamma_{0,hk}$.
 
-### Example 11.20: Wage mobility data: comparing no-income risk for male and female workers
+### Example 11.21: Wage mobility data: comparing no-income risk for male and female workers
 
 We continue to compare another restricted model to the two-group
 model. In particular, we assume under the restricted model that the
