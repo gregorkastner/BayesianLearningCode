@@ -933,11 +933,14 @@ LPDS <- dstudt(y, mu, sqrt(sigma2), 2 * cTm1, log = TRUE)
 pLPDS1 <- dnorm(y, mu, sqrt(sigma2 * cTm1 / (cTm1 - 1)), log = TRUE)
 # Gaussian plug-in: posterior mean of sigma^2 as the variance
 pLPDS2 <- dnorm(y, mu, sqrt(CTm1 / (cTm1 - 1)), log = TRUE)
+# Gaussian plug-in: posterior mode of sigma^2 as the variance
+pLPDS3 <- dnorm(y, mu, sqrt(CTm1 / (cTm1 + 1)), log = TRUE)
 
 knitr::kable(data.frame(
   predictive = c("Student t", "Gaussian, same moments",
-                 "Gaussian plug-in (posterior mean of sigma^2)"),
-  LPDS = c(sum(LPDS), sum(pLPDS1), sum(pLPDS2))),
+                 "Gaussian plug-in (posterior mean of sigma^2)",
+                 "Gaussian plug-in (posterior mode of sigma^2)"),
+  LPDS = c(sum(LPDS), sum(pLPDS1), sum(pLPDS2), sum(pLPDS3))),
   digits = 3)
 ```
 
