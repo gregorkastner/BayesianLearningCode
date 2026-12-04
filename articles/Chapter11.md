@@ -25,7 +25,7 @@ logmarlik_reg <- function(y, X, a0, A0, B0, c0, C0, gammas) {
   N <- length(y)
   
   cN <- c0 + N / 2
-  const <- (- N / 2) * log(2*pi) + lgamma(cN) - lgamma(c0) + c0 * log(c0)
+  const <- -(N / 2) * log(2 * pi) + lgamma(cN) - lgamma(c0) + c0 * log(C0)
   
   nmod <- nrow(gammas)
   lmarlik <- rep(NA_real_, nmod)
@@ -75,8 +75,11 @@ likelihoods.
 
 ``` r
 
-a0 <- 0; A0 <- 10000; B0 <- 1
-c0 <- 2.5; C0 <- 1.5
+a0 <- 0
+A0 <- 10000
+B0 <- 1
+c0 <- 2.5
+C0 <- 1.5
 logmarliks <- logmarlik_reg(y, X, a0, A0, B0, c0, C0, gammas) 
 ```
 
@@ -96,14 +99,14 @@ knitr::kable(cbind(gammas, logmarliks, model_probs),
 
 | Budget | Screens | Comedy | logmarliks | model_probs |
 |-------:|--------:|-------:|-----------:|------------:|
-|      0 |       0 |      0 |     -427.7 |       0.000 |
-|      0 |       0 |      1 |     -429.3 |       0.000 |
-|      0 |       1 |      0 |     -413.9 |       0.612 |
-|      0 |       1 |      1 |     -414.5 |       0.339 |
-|      1 |       0 |      0 |     -426.1 |       0.000 |
-|      1 |       0 |      1 |     -427.7 |       0.000 |
-|      1 |       1 |      0 |     -416.8 |       0.034 |
-|      1 |       1 |      1 |     -417.6 |       0.015 |
+|      0 |       0 |      0 |     -429.0 |       0.000 |
+|      0 |       0 |      1 |     -430.6 |       0.000 |
+|      0 |       1 |      0 |     -415.2 |       0.612 |
+|      0 |       1 |      1 |     -415.7 |       0.339 |
+|      1 |       0 |      0 |     -427.4 |       0.000 |
+|      1 |       0 |      1 |     -429.0 |       0.000 |
+|      1 |       1 |      0 |     -418.0 |       0.034 |
+|      1 |       1 |      1 |     -418.9 |       0.015 |
 
 We then perform model selection also for the model with standardized
 covariates.
@@ -123,14 +126,14 @@ knitr::kable(cbind(gammas, logmarliks, model_probs),
 
 | Budget | Screens | Comedy | logmarliks | model_probs |
 |-------:|--------:|-------:|-----------:|------------:|
-|      0 |       0 |      0 |     -427.7 |       0.000 |
-|      0 |       0 |      1 |     -430.0 |       0.000 |
-|      0 |       1 |      0 |     -412.5 |       0.373 |
-|      0 |       1 |      1 |     -413.7 |       0.105 |
-|      1 |       0 |      0 |     -423.2 |       0.000 |
-|      1 |       0 |      1 |     -425.5 |       0.000 |
-|      1 |       1 |      0 |     -412.3 |       0.429 |
-|      1 |       1 |      1 |     -413.8 |       0.093 |
+|      0 |       0 |      0 |     -429.0 |       0.000 |
+|      0 |       0 |      1 |     -431.3 |       0.000 |
+|      0 |       1 |      0 |     -413.7 |       0.373 |
+|      0 |       1 |      1 |     -415.0 |       0.105 |
+|      1 |       0 |      0 |     -424.5 |       0.000 |
+|      1 |       0 |      1 |     -426.8 |       0.000 |
+|      1 |       1 |      0 |     -413.6 |       0.429 |
+|      1 |       1 |      1 |     -415.1 |       0.093 |
 
 We find that results are different using the original and the
 standardized covariates. This is due to the original covariates
@@ -284,52 +287,50 @@ PIP
 
 ### Section 11.2.3: Benchmark priors for comparing regression models
 
-We start with writing a function which implements the model space MH
-algorithm using the g-prior.
+We start by defining a function for the log marginal likelihood.
+
+``` r
+
+logmarlik_g <- function(y, X, gamma, g = length(y)) {
+  N <- length(y)
+  k_gamma <- sum(gamma)
+  if (k_gamma == 0L) {
+    R2_gamma <- 0
+  } else {
+    X_gamma <- X[, gamma == 1L, drop = FALSE]
+    yX_gamma <- crossprod(y, X_gamma)
+    SSE0 <- sum((y - mean(y))^2)
+    R2_gamma <- yX_gamma %*% solve(crossprod(X_gamma), t(yX_gamma)) / SSE0
+  }
+  (N - k_gamma - 1) / 2 * log(1 + g) - (N - 1) / 2 * log(1 + g * (1 - R2_gamma))
+}
+```
+
+Next, we write a function which implements the model space MH algorithm
+using the g-prior.
 
 ``` r
 
 varselreg_gunif <- function(y, X, burnin = 1000L, M = 50000L / mcmcspeedup) {
-  N <- length(y)
   p <- ncol(X)
-  g <- N
-  Nvary <- N * var(y)
+  g <- length(y)
 
   gamma_post <- matrix(0L, nrow = M, ncol = p,
                        dimnames = list(NULL, colnames(X)))
   acc <- integer(length = M)
 
   gamma_old <- matrix(1L, nrow = 1L, ncol = p)
-  k_gamma <- sum(gamma_old)
-  X_gamma <- X
-
-  BN_gamma <- solve(((1+g)/g) * crossprod(X_gamma))
-  R2_gamma <- (t(y) %*% X_gamma %*% BN_gamma %*% t(X_gamma) %*% y) / Nvary
-
-  lmarlik_old <- (N-k_gamma-1)/2 * log(1+g) - (N/2) * log(1+g*(1-R2_gamma))
-
+  lmarlik_old <- logmarlik_g(y, X, gamma_old, g)
+  
   for (m in seq_len(burnin + M)) {
     gamma_proposed <- gamma_old
     j <- sample(1:p, size = 1L)
     gamma_proposed[j] <- 1L - gamma_old[j]
+    lmarlik_proposed <- logmarlik_g(y, X, gamma_proposed, g)
 
-    kgamma <- sum(gamma_proposed)
-
-   if (kgamma == 0L) { 
-      R2_gamma <- 0 
-   } else {
-      X_gamma <- X[, gamma_proposed == 1L]
-      yX_gamma <- crossprod(y, X_gamma)
-      BN_gamma <- solve(((1+g)/g) * crossprod(X_gamma))
-      R2_gamma <- (yX_gamma %*% BN_gamma %*% t(yX_gamma)) / Nvary
-   }
-
-   lmarlik_proposed <- (N-kgamma-1)/2 * log(1+g) -
-     (N-1)/2 * log(1+g*(1-R2_gamma))
-
-   # Compute acceptance probability and decide on acceptance
-   log_acc <- lmarlik_proposed - lmarlik_old
-   if (log(runif(1)) < log_acc) {
+    # Compute acceptance probability and decide on acceptance
+    log_acc <- lmarlik_proposed - lmarlik_old
+    if (log(runif(1)) < log_acc) {
       gamma_old <- gamma_proposed
       lmarlik_old <- lmarlik_proposed
       accept <- 1L
@@ -338,10 +339,9 @@ varselreg_gunif <- function(y, X, burnin = 1000L, M = 50000L / mcmcspeedup) {
     }
 
     if (m > burnin) {
-      gamma_post[m-burnin, ] <- gamma_old
-      acc[m-burnin] <- accept
+      gamma_post[m - burnin, ] <- gamma_old
+      acc[m - burnin] <- accept
     }
-
   }
   return(list(gamma_post = gamma_post, acc = acc))
 }
@@ -357,30 +357,30 @@ set.seed(seed)
 res_cen <- varselreg_gunif(y, X, M = 100000 / mcmcspeedup)
 colMeans(res_cen$gamma_post)
 #>  Budget Screens  Comedy 
-#>  0.4290  1.0000  0.2073
+#>  0.4429  1.0000  0.2127
 
 gammas_unique <- unique(res_cen$gamma_post)
 n_gamma <- number_draws(res_cen$gamma_post, gammas_unique) 
 cbind(gammas_unique, n_gamma)
 #>      Budget Screens Comedy n_gamma
-#> [1,]      1       1      0    3484
-#> [2,]      0       1      0    4443
-#> [3,]      0       1      1    1267
-#> [4,]      1       1      1     806
+#> [1,]      1       1      0    3597
+#> [2,]      0       1      0    4276
+#> [3,]      0       1      1    1295
+#> [4,]      1       1      1     832
 
 res_std <- varselreg_gunif(y, X.std, M = 100000 / mcmcspeedup)
 colMeans(res_std$gamma_post)
 #>  Budget Screens  Comedy 
-#>  0.4332  1.0000  0.1949
+#>  0.4518  1.0000  0.1978
 
 gammas_unique <- unique(res_std$gamma_post)
 n_gamma <- number_draws(res_std$gamma_post, gammas_unique) 
 cbind(gammas_unique, n_gamma)
 #>      Budget Screens Comedy n_gamma
-#> [1,]      0       1      0    4447
-#> [2,]      1       1      0    3604
-#> [3,]      1       1      1     728
-#> [4,]      0       1      1    1221
+#> [1,]      0       1      0    4279
+#> [2,]      1       1      0    3743
+#> [3,]      1       1      1     775
+#> [4,]      0       1      1    1203
 ```
 
 We see that results are very similar as the g-prior takes into account
@@ -418,14 +418,14 @@ barplot(colMeans(res_gunif$gamma_post), col = "blue",
         names.arg = 1:p, xlab = "Covariate", ylab = "PIP")
 ```
 
-![](Chapter11_files/figure-html/unnamed-chunk-16-1.png)
+![](Chapter11_files/figure-html/unnamed-chunk-17-1.png)
 
 ``` r
 
 gammas_unique <- unique(res_gunif$gamma_post)
 nmod <- nrow(gammas_unique)
 nmod
-#> [1] 58
+#> [1] 57
 
 n_gamma <- number_draws(res_gunif$gamma_post, gammas_unique)
 io <- order(n_gamma, decreasing = TRUE)
@@ -436,16 +436,16 @@ knitr::kable(cbind(gammas_unique, phat_gamma = n_gamma/M)[io[1:10], ],
 
 | Comedy | Thriller | Budget | Weeks | Screens | S-4-6 | S-1-3 | Vol-4-6 | Vol-1-3 | phat_gamma |
 |-------:|---------:|-------:|------:|--------:|------:|------:|--------:|--------:|-----------:|
-|      0 |        0 |      1 |     0 |       1 |     0 |     1 |       1 |       1 |     0.1444 |
-|      0 |        0 |      1 |     1 |       1 |     0 |     1 |       1 |       1 |     0.1270 |
-|      0 |        0 |      1 |     0 |       1 |     1 |     0 |       1 |       1 |     0.1268 |
-|      0 |        0 |      1 |     1 |       1 |     1 |     0 |       1 |       1 |     0.0981 |
-|      0 |        0 |      1 |     1 |       1 |     0 |     0 |       1 |       1 |     0.0598 |
-|      0 |        0 |      1 |     0 |       1 |     0 |     0 |       1 |       1 |     0.0477 |
-|      0 |        0 |      0 |     1 |       1 |     0 |     0 |       1 |       1 |     0.0380 |
-|      0 |        0 |      0 |     1 |       1 |     0 |     1 |       1 |       1 |     0.0283 |
-|      1 |        0 |      1 |     0 |       1 |     0 |     1 |       1 |       1 |     0.0246 |
-|      0 |        0 |      0 |     1 |       1 |     1 |     0 |       1 |       1 |     0.0239 |
+|      0 |        0 |      1 |     0 |       1 |     0 |     1 |       1 |       1 |     0.1537 |
+|      0 |        0 |      1 |     1 |       1 |     0 |     1 |       1 |       1 |     0.1508 |
+|      0 |        0 |      1 |     0 |       1 |     1 |     0 |       1 |       1 |     0.1263 |
+|      0 |        0 |      1 |     1 |       1 |     1 |     0 |       1 |       1 |     0.1228 |
+|      0 |        0 |      1 |     1 |       1 |     0 |     0 |       1 |       1 |     0.0556 |
+|      0 |        0 |      1 |     0 |       1 |     0 |     0 |       1 |       1 |     0.0374 |
+|      0 |        1 |      1 |     0 |       1 |     0 |     1 |       1 |       1 |     0.0272 |
+|      1 |        0 |      1 |     0 |       1 |     0 |     1 |       1 |       1 |     0.0256 |
+|      0 |        0 |      0 |     1 |       1 |     1 |     0 |       1 |       1 |     0.0247 |
+|      0 |        1 |      1 |     1 |       1 |     0 |     1 |       1 |       1 |     0.0245 |
 
 Next, we determine the posterior distribution of the size of the models,
 i.e., the number of covariates included. We plot the first 5000 MCMC
@@ -463,11 +463,11 @@ k_gamma <- rowSums(res_gunif$gamma_post)
 plot(k_gamma[1:5000], type = "l", xlab = "Draw", ylab = expression(k[gamma]),
      xaxt = "n", ylim = c(0, p)) 
 axis(side = 1, at = seq(from = 0, to = 5000, by =1000), labels = TRUE)
-barplot(prop.table(tabulate(k_gamma)), col = "blue", xlab = expression(k[gamma]),
-        ylab = "Frequency", ylim = c(0, 1/2), names.arg = 1:p)
+barplot(prop.table(table(factor(k_gamma, levels = 0:p))), col = "blue",
+        xlab = expression(k[gamma]), ylab = "Frequency")
 ```
 
-![](Chapter11_files/figure-html/unnamed-chunk-17-1.png)
+![](Chapter11_files/figure-html/unnamed-chunk-18-1.png)
 
 ``` r
 
@@ -505,7 +505,7 @@ xlabs[xx %% 10 > 0] <- NA_character_
 axis(side = 1, tick = FALSE, at = colMeans(bp), labels = xlabs, gap.axis = -1)
 ```
 
-![](Chapter11_files/figure-html/unnamed-chunk-18-1.png)
+![](Chapter11_files/figure-html/unnamed-chunk-19-1.png)
 
 #### Example 11.8: Movie data: Hierarchical prior on the model space
 
@@ -517,10 +517,8 @@ prior on the model space.
 varselreg_ghier <- function(y, X,
                             prior_model = list(type = "hier", a0 = 1, b0 = 1),
                             burnin = 1000L, M = 50000L / mcmcspeedup) {
-  N <- length(y)
   p <- ncol(X)
-  g <- N
-  Nvary <- N * var(y)
+  g <- length(y)
 
   gamma_post <- matrix(0L, nrow = M, ncol = p,
                        dimnames = list(NULL, colnames(X)))
@@ -533,47 +531,30 @@ varselreg_ghier <- function(y, X,
     p0 <- sum(gamma[-j])
     gammaj_old <- gamma[j]
     
-    # Compute prior "odds of the model
+    # Compute prior odds of the model
     if (prior_model$type == "hier") {
-        prior.odds <- (prior_model$a0 + p0)/(prior_model$b0 + p - p0 - 1)
+        prior.odds <- (prior_model$a0 + p0) / (prior_model$b0 + p - p0 - 1)
     } else if (prior_model$type == "unif") {
         prior.odds <- 1 
     } else {
         stop("Prior model type not implemented")
     }
     
-    # Determine the logmarginal likelihoods
+    # Determine the log marginal likelihoods
     gamma[j] <- 0L
-    k_gamma <- sum(gamma)
-
-    if (k_gamma == 0L) {
-      R2_gamma <- 0
-    } else {
-      X_gamma <- X[, gamma == 1L]
-      yX_gamma <- crossprod(y, X_gamma)        
-      BN_gamma <- solve(((1+g)/g) * crossprod(X_gamma))
-      R2_gamma <- (yX_gamma %*% BN_gamma %*% t(yX_gamma)) / Nvary
-    }
-
-    lmarlik0 <- (N-k_gamma-1)/2*log(1+g) - (N/2) * log(1+g*(1-R2_gamma))
+    lmarlik0 <- logmarlik_g(y, X, gamma, g)
 
     gamma[j] <- 1L
-    k_gamma <- k_gamma + 1L
-    X_gamma <- X[, gamma == 1L]
-    yX_gamma <- crossprod(y, X_gamma)      
-    BN_gamma <- solve(((1+g)/g) * crossprod(X_gamma))
-    R2_gamma <- (yX_gamma %*% BN_gamma %*% t(yX_gamma)) / Nvary
+    lmarlik1 <- logmarlik_g(y, X, gamma, g)
 
-    lmarlik1 <- (N-k_gamma-1)/2*log(1+g) - (N/2) * log(1+g*(1-R2_gamma))
-    Oj <- exp(lmarlik1-lmarlik0) * prior.odds
+    Oj <- exp(lmarlik1 - lmarlik0) * prior.odds
 
     # Compute acceptance probability and decide on acceptance
-    gamma[j] <- -log(runif(1)) <= log(1+Oj)
+    gamma[j] <- -log(runif(1)) <= log(1 + Oj)
    
     if (m > burnin) {
-      gamma_post[m-burnin,] <- gamma
+      gamma_post[m - burnin,] <- gamma
       acc[m-burnin] <- gamma[j] != gammaj_old 
-    
     }
   }
   return(list(gamma_post = gamma_post, acc = acc))
@@ -596,14 +577,14 @@ barplot(colMeans(gamma_post_hier), col = "blue", names.arg = 1:p,
   xlab = "Covariate", ylab = "PIP")
 ```
 
-![](Chapter11_files/figure-html/unnamed-chunk-20-1.png)
+![](Chapter11_files/figure-html/unnamed-chunk-21-1.png)
 
 ``` r
 
 
 gammas_unique_hier <- unique(gamma_post_hier)
 nrow(gammas_unique_hier)
-#> [1] 61
+#> [1] 57
 
 n_gamma_hier <- number_draws(gamma_post_hier, gammas_unique_hier)
 io_hier <- order(n_gamma_hier, decreasing = TRUE)
@@ -615,16 +596,16 @@ knitr::kable(cbind(gammas_unique_hier,
 
 | Comedy | Thriller | Budget | Weeks | Screens | S-4-6 | S-1-3 | Vol-4-6 | Vol-1-3 | phat_gamma |
 |-------:|---------:|-------:|------:|--------:|------:|------:|--------:|--------:|-----------:|
-|      0 |        0 |      1 |     1 |       1 |     0 |     1 |       1 |       1 |     0.1242 |
-|      0 |        0 |      1 |     0 |       1 |     0 |     1 |       1 |       1 |     0.1139 |
-|      0 |        0 |      1 |     1 |       1 |     1 |     0 |       1 |       1 |     0.1035 |
-|      0 |        0 |      1 |     0 |       1 |     1 |     0 |       1 |       1 |     0.0831 |
-|      0 |        0 |      1 |     1 |       1 |     0 |     0 |       1 |       1 |     0.0443 |
-|      0 |        0 |      1 |     0 |       1 |     0 |     0 |       1 |       1 |     0.0400 |
-|      0 |        0 |      1 |     1 |       1 |     1 |     1 |       1 |       1 |     0.0343 |
-|      0 |        1 |      1 |     1 |       1 |     0 |     1 |       1 |       1 |     0.0317 |
-|      0 |        0 |      0 |     1 |       1 |     0 |     1 |       1 |       1 |     0.0272 |
-|      1 |        0 |      1 |     1 |       1 |     0 |     1 |       1 |       1 |     0.0271 |
+|      0 |        0 |      1 |     1 |       1 |     0 |     1 |       1 |       1 |     0.1390 |
+|      0 |        0 |      1 |     1 |       1 |     1 |     0 |       1 |       1 |     0.1180 |
+|      0 |        0 |      1 |     0 |       1 |     0 |     1 |       1 |       1 |     0.1149 |
+|      0 |        0 |      1 |     0 |       1 |     1 |     0 |       1 |       1 |     0.0774 |
+|      0 |        0 |      1 |     1 |       1 |     0 |     0 |       1 |       1 |     0.0460 |
+|      0 |        0 |      1 |     1 |       1 |     1 |     1 |       1 |       1 |     0.0439 |
+|      0 |        1 |      1 |     1 |       1 |     0 |     1 |       1 |       1 |     0.0400 |
+|      1 |        0 |      1 |     1 |       1 |     0 |     1 |       1 |       1 |     0.0317 |
+|      0 |        1 |      1 |     1 |       1 |     1 |     0 |       1 |       1 |     0.0297 |
+|      1 |        0 |      1 |     1 |       1 |     1 |     0 |       1 |       1 |     0.0294 |
 
 ``` r
 
@@ -639,16 +620,16 @@ knitr::kable(cbind(gammas_unique_both, uniform, hierarchical)[io[1:10], ],
 
 | Comedy | Thriller | Budget | Weeks | Screens | S-4-6 | S-1-3 | Vol-4-6 | Vol-1-3 | uniform | hierarchical |
 |---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|---:|
-| 0 | 0 | 1 | 0 | 1 | 0 | 1 | 1 | 1 | 0.1444 | 0.1139 |
-| 0 | 0 | 1 | 1 | 1 | 0 | 1 | 1 | 1 | 0.1270 | 0.1242 |
-| 0 | 0 | 1 | 0 | 1 | 1 | 0 | 1 | 1 | 0.1268 | 0.0831 |
-| 0 | 0 | 1 | 1 | 1 | 1 | 0 | 1 | 1 | 0.0981 | 0.1035 |
-| 0 | 0 | 1 | 1 | 1 | 0 | 0 | 1 | 1 | 0.0598 | 0.0443 |
-| 0 | 0 | 1 | 0 | 1 | 0 | 0 | 1 | 1 | 0.0477 | 0.0400 |
-| 0 | 0 | 0 | 1 | 1 | 0 | 0 | 1 | 1 | 0.0380 | 0.0198 |
-| 0 | 0 | 0 | 1 | 1 | 0 | 1 | 1 | 1 | 0.0283 | 0.0272 |
-| 1 | 0 | 1 | 0 | 1 | 0 | 1 | 1 | 1 | 0.0246 | 0.0212 |
-| 0 | 0 | 0 | 1 | 1 | 1 | 0 | 1 | 1 | 0.0239 | 0.0157 |
+| 0 | 0 | 1 | 0 | 1 | 0 | 1 | 1 | 1 | 0.1537 | 0.1149 |
+| 0 | 0 | 1 | 1 | 1 | 0 | 1 | 1 | 1 | 0.1508 | 0.1390 |
+| 0 | 0 | 1 | 0 | 1 | 1 | 0 | 1 | 1 | 0.1263 | 0.0774 |
+| 0 | 0 | 1 | 1 | 1 | 1 | 0 | 1 | 1 | 0.1228 | 0.1180 |
+| 0 | 0 | 1 | 1 | 1 | 0 | 0 | 1 | 1 | 0.0556 | 0.0460 |
+| 0 | 0 | 1 | 0 | 1 | 0 | 0 | 1 | 1 | 0.0374 | 0.0290 |
+| 0 | 1 | 1 | 0 | 1 | 0 | 1 | 1 | 1 | 0.0272 | 0.0236 |
+| 1 | 0 | 1 | 0 | 1 | 0 | 1 | 1 | 1 | 0.0256 | 0.0200 |
+| 0 | 0 | 0 | 1 | 1 | 1 | 0 | 1 | 1 | 0.0247 | 0.0133 |
+| 0 | 1 | 1 | 1 | 1 | 0 | 1 | 1 | 1 | 0.0245 | 0.0400 |
 
 We also determine the posterior distribution of the model space
 complexity.
@@ -659,12 +640,11 @@ if (pdfplots) {
   pdf("11-2_2c.pdf", width = 5, height = 6)
 }
 k_gamma_hier <- rowSums(gamma_post_hier)
-barplot(prop.table(tabulate(k_gamma_hier)), col = "blue",
-        xlab = expression(k[gamma]),
-        ylab = "Proportions", names.arg = 1:p)
+barplot(prop.table(table(factor(k_gamma_hier, levels = 0:p))), col = "blue",
+        xlab = expression(k[gamma]), ylab = "Proportions")
 ```
 
-![](Chapter11_files/figure-html/unnamed-chunk-22-1.png)
+![](Chapter11_files/figure-html/unnamed-chunk-23-1.png)
 
 and the posterior of $`\pi`$.
 
@@ -674,23 +654,23 @@ if (pdfplots) {
   pdf("11-2_2d.pdf", width = 5, height = 6)
 }
 
-b0 <- a0 <- 1
+a0pi <- b0pi <- 1
 p <- ncol(X)
 xx <- seq(from = 0, to = 1, by = 0.001)
 post_pi <- matrix(NA_real_, ncol = M, nrow = length(xx))
 for (m in (1:M)) {
-  post_pi[, m] <- dbeta(xx, a0+k_gamma_hier[m], b0+p-k_gamma_hier[m])
+  post_pi[, m] <- dbeta(xx, a0pi + k_gamma_hier[m], b0pi + p - k_gamma_hier[m])
 }
 plot(xx, rowMeans(post_pi), type = "l", col = "blue", xlab = expression(pi),
      ylab = expression(paste("p(", pi, ")")))
 abline(h = 0, lty = 3)
 abline(v = c(0, 1), lty = 3)
-lines(xx, dbeta(xx, a0, b0), col = "black")
+lines(xx, dbeta(xx, a0pi, b0pi), col = "black")
 legend("topleft", legend = c("posterior", "prior"), col = c("blue", "black"),
        lty = 1)
 ```
 
-![](Chapter11_files/figure-html/unnamed-chunk-23-1.png)
+![](Chapter11_files/figure-html/unnamed-chunk-24-1.png)
 
 ### Section 11.2.5: Bayesian model averaging
 
@@ -714,8 +694,8 @@ estimates_gprior <- function(y, X, gammas_unique, n_gamma) {
 
   M <- sum(n_gamma)
   g <- N
-  cN <- (N-1)/2
-  Nvary <- N * var(y)
+  cN <- (N - 1) / 2
+  SSE0 <- sum((y - mean(y))^2)
   
   beta_post <-  matrix(0, nrow = M, ncol = p)
   sigma2_post <- rep(NA_real_, M)
@@ -726,12 +706,12 @@ estimates_gprior <- function(y, X, gammas_unique, n_gamma) {
     ind_gammas <- gammas_unique[imod, ] == 1L
     ind <- m + (1:freq_imod)
      
-    X_gamma <- X[, ind_gammas]
+    X_gamma <- X[, ind_gammas, drop = FALSE]
     p_imod <- ncol(X_gamma)
     BN <- g/(1+g) * solve(crossprod(X_gamma))
     bN <- BN %*% crossprod(X_gamma, y)
      
-    CN <- (Nvary - t(bN) %*% solve(BN) %*% bN)/2
+    CN <- (SSE0 - t(bN) %*% solve(BN) %*% bN) / 2
     sigma2 <- rinvgamma(freq_imod, cN, CN)
     sigma2_post[ind] <- sigma2
 
@@ -754,7 +734,7 @@ estimates_unif <- estimates_gprior(y, X, gammas_unique, n_gamma)
 estimates_hier <- estimates_gprior(y, X, gammas_unique_hier, n_gamma_hier)
 ```
 
-We determine the mean and the 2.5% and 97.% quantiles under both priors
+We determine the mean and the 2.5% and 97.5% quantiles under both priors
 and provide results in a table (left: uniform prior, right: hierarchical
 prior).
 
@@ -771,39 +751,38 @@ res_unif <- with(estimates_unif, t(apply(cbind(beta_post, sigma2_post),
 rownames(res_unif) <- c(covs, "sigma2")
 res_hier <- with(estimates_hier, t(apply(cbind(beta_post, sigma2_post),
   2, res_mcmc)))
-knitr::kable(cbind(res_unif, res_hier), digit = 2)
+knitr::kable(cbind(res_unif, res_hier), digits = 2)
 ```
 
 |          |   2.5% | Posterior mean |  97.5% |   2.5% | Posterior mean |  97.5% |
 |:---------|-------:|---------------:|-------:|-------:|---------------:|-------:|
-| Comedy   |  -0.47 |           0.11 |   2.50 |  -1.34 |           0.19 |   3.22 |
-| Thriller |  -1.91 |          -0.02 |   1.43 |  -2.71 |           0.00 |   2.66 |
-| Budget   |   0.00 |           0.11 |   0.23 |   0.00 |           0.12 |   0.23 |
-| Weeks    |   0.00 |           0.20 |   0.69 |   0.00 |           0.23 |   0.69 |
-| Screens  |   0.60 |           1.01 |   1.43 |   0.60 |           1.00 |   1.42 |
-| S-4-6    |  -0.67 |           0.31 |   1.76 |  -2.19 |           0.27 |   1.80 |
-| S-1-3    |   0.00 |           0.57 |   2.21 |   0.00 |           0.66 |   3.35 |
-| Vol-4-6  | -19.20 |         -16.06 | -13.01 | -19.12 |         -16.01 | -12.93 |
-| Vol-1-3  |  18.40 |          21.64 |  24.95 |  18.42 |          21.57 |  24.80 |
-| sigma2   |  55.81 |          75.96 | 102.51 |  55.23 |          74.86 | 100.91 |
+| Comedy   |  -0.49 |           0.10 |   2.35 |  -1.33 |           0.20 |   3.26 |
+| Thriller |  -2.16 |          -0.04 |   1.39 |  -2.70 |          -0.01 |   2.57 |
+| Budget   |   0.00 |           0.12 |   0.22 |   0.00 |           0.12 |   0.22 |
+| Weeks    |   0.00 |           0.21 |   0.69 |   0.00 |           0.24 |   0.68 |
+| Screens  |   0.61 |           1.00 |   1.39 |   0.59 |           0.98 |   1.37 |
+| S-4-6    |  -0.64 |           0.34 |   1.75 |  -2.11 |           0.29 |   1.83 |
+| S-1-3    |   0.00 |           0.59 |   2.13 |  -0.07 |           0.68 |   3.21 |
+| Vol-4-6  | -19.08 |         -16.02 | -12.98 | -19.09 |         -15.99 | -12.96 |
+| Vol-1-3  |  18.45 |          21.60 |  24.73 |  18.42 |          21.56 |  24.77 |
+| sigma2   |  53.08 |          71.34 |  96.77 |  52.53 |          70.45 |  95.19 |
 
 Even if we are estimating a slightly different model, we may compare
 this table with the result reported under the horseshoe prior in Chapter
 6 in Table 6.2. The 95% credible intervals of the effects of *Screens*,
-*Vol-4-6* and *Vol-1-3* are rather similar and do not contain zero,
+*Vol-4-6*, and *Vol-1-3* are rather similar and do not contain zero,
 whereas zero is clearly included in the 95% credible intervals of the
-effects of *Comedy*, *Thriller* and *S-4-6*. The lower bounds of the
-credible intervals are close to zero or zero for the effects of *Budget*
-and *Weeks* and only for the effect of *S-1-3* there is some
-discrepancy: under the horseshoe prior zero is clearly included in the
-credible interval, whereas the lower bound under is close respectively
-at zero under the BMA priors.
+effects of *Comedy*, *Thriller*, and *S-4-6*. The lower bounds of the
+credible intervals are close to zero for the effects of *Budget* and
+*Weeks*. Only for the effect of *S-1-3* there is some discrepancy: under
+the horseshoe prior, zero is clearly included in the credible interval,
+whereas the lower bound under the BMA priors is (close to) zero.
 
 ## Section 11.3: Model selection beyond standard regression analysis
 
 ### Section 11.3.1: Marginal likelihoods under transformed outcome variables
 
-#### Example 11.10 Movie data: Model comparison under log transformations
+#### Example 11.10: Movie data: Model comparison under log transformations
 
 We first compute the marginal likelihoods for the model of sales and
 that of log(sales) in Example 6.3 and then we apply the correction
@@ -820,9 +799,9 @@ lMF <- lMF_uncorr - sum(log(y))
 knitr::kable(round(cbind(lM0, lMF_uncorr, lMF), 2))
 ```
 
-|     lM0 | lMF_uncorr |     lMF |
-|--------:|-----------:|--------:|
-| -416.76 |    -111.31 | -356.63 |
+|     lM0 | lMF_uncorr |    lMF |
+|--------:|-----------:|-------:|
+| -418.03 |    -112.58 | -357.9 |
 
 We then compute the posterior model probabilities under the assumption
 that both models have equal prior probabilities (which hence can be
@@ -832,7 +811,7 @@ omitted). We find a clear preference for the transformed model.
 
 model_probs <- exp(c(lM0, lMF)) / (exp(lM0)+exp(lMF))
 names(model_probs) <- c("P(M0)", "P(MF)")
-print(round(model_probs), 2)
+print(round(model_probs, 2))
 #> P(M0) P(MF) 
 #>     0     1
 ```
@@ -961,6 +940,7 @@ set.seed(seed)
 X <- cbind(X_unemp, matrix(rnorm(p_irrel * N), ncol = p_irrel))
 colnames(X)[ncol(X_unemp) + (1:p_irrel)] <-
   paste0("irrel", seq_len(p_irrel))
+p <- ncol(X)
 
 M <- 20000L / mcmcspeedup
 set.seed(seed)
@@ -995,7 +975,7 @@ knitr::kable(cbind(gammas_unique, phat_gamma = n_gamma/M)[io[1:5], ],
 |      1 |     1 |       1 |       1 |      0 |      0 |      0 |      0 |      1 |     0.0245 |
 
 From the barplot of the PIPs we see that the irrelevant covariates have
-a PiP close to zero whereas the other covariates are included with a
+a PIP close to zero whereas the other covariates are included with a
 very high probability.
 
 ``` r
@@ -1012,7 +992,7 @@ barplot(colMeans(res$gamma_post), col = "blue", names.arg = 1:p,
         xlab = "Covariate", ylab = "PIP")
 ```
 
-![](Chapter11_files/figure-html/unnamed-chunk-32-1.png)
+![](Chapter11_files/figure-html/unnamed-chunk-33-1.png)
 
 ## Section 11.4: Model selection problems in time series analysis
 
@@ -1123,7 +1103,7 @@ Now we are ready to reproduce the results in the book.
 
 #### Example 11.12: US GDP data: Qualitative model-order selection
 
-We obtain draws and parameters for four AR models under the
+We obtain draws and parameters for five AR models under the
 semi-conjugate prior.
 
 ``` r
@@ -1160,7 +1140,7 @@ for (i in 2:5) {
 }
 ```
 
-![](Chapter11_files/figure-html/unnamed-chunk-37-1.png)
+![](Chapter11_files/figure-html/unnamed-chunk-38-1.png)
 
 #### Example 11.13: US GDP data: Quantitative model-order selection
 
@@ -1255,11 +1235,11 @@ for (i in seq_along(allres)) {
   }
 }
 dimnames(logML) <- list("Conditioning set length" = c("p", "p + 1", "4"),
-                        "Lag order" = seq_len(ncol(logML)))
+                        "Lag order" = 0:(ncol(logML) - 1))
 knitr::kable(round(logML, 2))
 ```
 
-|       |      1 |      2 |      3 |      4 |      5 |
+|       |      0 |      1 |      2 |      3 |      4 |
 |:------|-------:|-------:|-------:|-------:|-------:|
 | p     | 890.93 | 923.38 | 920.86 | 920.21 | 913.80 |
 | p + 1 | 887.41 | 919.68 | 920.68 | 916.56 | 910.09 |
@@ -1305,7 +1285,7 @@ probs_pen <- logML2post(logML[3, ], prior)
 knitr::kable(t(round(cbind(unif = probs_unif, penalized = probs_pen), 3)))
 ```
 
-|           |   1 |     2 |     3 |     4 |     5 |
+|           |   0 |     1 |     2 |     3 |     4 |
 |:----------|----:|------:|------:|------:|------:|
 | unif      |   0 | 0.136 | 0.512 | 0.331 | 0.021 |
 | penalized |   0 | 0.275 | 0.516 | 0.200 | 0.009 |
@@ -1316,7 +1296,7 @@ knitr::kable(t(round(cbind(unif = probs_unif, penalized = probs_pen), 3)))
 
 Let us check for stationarity of the exchange rate data. First, we load
 the data and visualize it as well as its empirical ACF. We do the same
-for the absolute returns.
+for the log returns.
 
 ``` r
 
@@ -1331,12 +1311,12 @@ acf(dat)
 acf(ret)
 ```
 
-![](Chapter11_files/figure-html/unnamed-chunk-46-1.png)
+![](Chapter11_files/figure-html/unnamed-chunk-47-1.png)
 
 This clearly hints at non-stationarity of the exchange rate series and
 at (first order) stationarity of the returns.
 
-#### Example 11.16 CHF exchange rate data: Exploring unit roots
+#### Example 11.16: CHF exchange rate data: Exploring unit roots
 
 To check more formally, we fit AR(p) models to both.
 
@@ -1376,7 +1356,7 @@ for (i in seq_along(draws)) {
 }
 ```
 
-![](Chapter11_files/figure-html/unnamed-chunk-48-1.png)
+![](Chapter11_files/figure-html/unnamed-chunk-49-1.png)
 
 To explore whether the nonstationarity of the raw series could be caused
 by a unit root, we investigate the posterior of
@@ -1396,7 +1376,7 @@ for (p in 1:4) {
 }
 ```
 
-![](Chapter11_files/figure-html/unnamed-chunk-49-1.png)
+![](Chapter11_files/figure-html/unnamed-chunk-50-1.png)
 
 We do the same for the inflation data (currently not included in the
 book).
@@ -1424,7 +1404,7 @@ for (p in 1:4) {
 }
 ```
 
-![](Chapter11_files/figure-html/unnamed-chunk-51-1.png)
+![](Chapter11_files/figure-html/unnamed-chunk-52-1.png)
 
 #### Example 11.17: CHF exchange rate data: Testing for a unit root using the Savage-Dickey density ratio
 
@@ -1473,7 +1453,7 @@ legend("topright", parse(text = c(paste0("Posterior ~ (D[0] == ", D0, ")"),
        col = rep(seq_along(D0), 2))
 ```
 
-![](Chapter11_files/figure-html/unnamed-chunk-53-1.png)
+![](Chapter11_files/figure-html/unnamed-chunk-54-1.png)
 
 To compute the numerical value of the SD density ratio, we again use
 Rao-Blackwellization.
@@ -1564,16 +1544,17 @@ Now we can compute and print the table.
 
 prob <- logML2post(logML)
 tab <- cbind(logML[1, ], prob[1, ], logML[2, ], prob[2, ])
-dimnames(tab) <- list("Lag order" = seq_len(ncol(logML)), NULL)
+dimnames(tab) <- list("Lag order" = seq_len(ncol(logML)),
+                      c("logML(M_G)", "P(M_G)", "logML(M_DF)", "P(M_DF)"))
 knitr::kable(tab, digits = 2)
 ```
 
-|          |      |          |      |
-|---------:|-----:|---------:|-----:|
-| 10971.57 | 0.97 | 10966.82 | 0.01 |
-| 10967.55 | 0.02 | 10962.81 | 0.00 |
-| 10965.59 | 0.00 | 10960.82 | 0.00 |
-| 10961.58 | 0.00 | 10956.80 | 0.00 |
+| logML(M_G) | P(M_G) | logML(M_DF) | P(M_DF) |
+|-----------:|-------:|------------:|--------:|
+|   10971.57 |   0.97 |    10966.82 |    0.01 |
+|   10967.55 |   0.02 |    10962.81 |    0.00 |
+|   10965.59 |   0.00 |    10960.82 |    0.00 |
+|   10961.58 |   0.00 |    10956.80 |    0.00 |
 
 ### Section 11.4.3: Bayesian testing for first-order Markov chain models
 
@@ -1677,8 +1658,9 @@ logBF_R1G <- numeric(2)
 for (i in 1:2) {
     gamma <- gammas[i]
     logBF_R1G[i] <- lbeta(gamma, gamma) -
-        lbeta(gamma + Ng_hk[["male"]]["1", "0"],
-              gamma + Ng_hk[["male"]]["1", "2"])
+      lbeta(gamma + Ng_hk[["male"]]["1", "0"],
+            gamma + Ng_hk[["male"]]["1", "2"]) -
+      (Ng_hk[["male"]]["1", "0"] + Ng_hk[["male"]]["1", "2"]) * log(2)
 }
 ```
 
@@ -1689,17 +1671,16 @@ two-group model:
 ``` r
 
 logmarglikR1 <- logmarglikMG + logBF_R1G
-res <- rbind(res,
-             MR1 = c(logmarglikR1, logBF_R1G))
+res <- rbind(res, MR1 = c(logmarglikR1, logBF_R1G))
 res["MR1", ]
-#> gamma = 0.5   gamma = 1 gamma = 0.5   gamma = 1 
-#> -13676.9394 -13708.7613    124.7950    124.3463
+#>   gamma = 0.5     gamma = 1   gamma = 0.5     gamma = 1 
+#> -13798.933262 -13830.755198      2.801090      2.352396
 ```
 
-Results suggest overwhelming evidence for the restricted model,
-regardless of the prior on $`\gamma_{0,hk}`$.
+Results suggest strong evidence for the restricted model, regardless of
+the prior on $`\gamma_{0,hk}`$.
 
-#### Example 11.20: Wage mobility data: comparing no-income risk for male and female workers
+#### Example 11.21: Wage mobility data: comparing no-income risk for male and female workers
 
 We continue to compare another restricted model to the two-group model.
 In particular, we assume under the restricted model that the risk of
@@ -1753,5 +1734,5 @@ knitr::kable(res)
 |:----|------------:|----------:|------------:|-----------:|
 | MG  |   -13801.73 | -13833.11 |          NA |         NA |
 | MH  |   -13871.55 | -13887.79 |  -69.813617 | -54.682409 |
-| MR1 |   -13676.94 | -13708.76 |  124.794994 | 124.346300 |
+| MR1 |   -13798.93 | -13830.76 |    2.801090 |   2.352396 |
 | MR2 |   -13807.02 | -13838.80 |   -5.290386 |  -5.687867 |

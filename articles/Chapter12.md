@@ -293,7 +293,7 @@ knitr::kable(t(res), digits = 2)
 
 #### Example 12.6: CHF exchange rate data: Testing normal vs. t using DIC
 
-We will store the MCMC draws of the three models in questions.
+We will store the MCMC draws of the three models in question.
 
 ``` r
 
@@ -398,13 +398,6 @@ sampler2 <- function(y, M, burnin, c0, C0, lambda, startsigma2 = var(y),
 
   accepts <- 0L
   for (m in 1:(burnin + M)) {
-    # sample w (W-DA)
-    w <- rgamma(N, (nu + 1) /2, (nu + y^2 / sigma2) / 2)
-  
-    # sample sigma^2 (S-DA)
-    CN <- C0 + crossprod(sqrt(w) * y) / 2
-    sigma2 <- rinvgamma(1, cN, CN)
-
     # sample nu (N-MH)
     nuprop <- exp(rnorm(1, log(nu), cnu))
     logR <- loglik(y, sigma2, nuprop) -
@@ -418,6 +411,13 @@ sampler2 <- function(y, M, burnin, c0, C0, lambda, startsigma2 = var(y),
       nu <- nuprop
       if (m > burnin) accepts <- accepts + 1L
     }
+    
+    # sample w (W-DA)
+    w <- rgamma(N, (nu + 1) /2, (nu + y^2 / sigma2) / 2)
+  
+    # sample sigma^2 (S-DA)
+    CN <- C0 + crossprod(sqrt(w) * y) / 2
+    sigma2 <- rinvgamma(1, cN, CN)
 
     # store the results
     if (m > burnin && (m - burnin) %% thin == 0L) {
@@ -438,7 +438,7 @@ lambda <- 1 / 7
 res <- sampler2(y, M, burnin, c0, C0, lambda)
 draws[[3]] <- res$draws
 print(res$acceptrate)
-#> [1] 0.2953
+#> [1] 0.2928
 ```
 
 We can now estimate the DIC from the draws. First, we define the
@@ -501,7 +501,7 @@ knitr::kable(out)
 |:---|:---|:---|:---|:---|
 | Gaussian | \[6906.83, 6907.09\] | \[6905.88, 6906.01\] | \[6904.93, 6904.94\] | \[0.95, 1.08\] |
 | t_7 | \[6605.36, 6605.68\] | \[6604.45, 6604.62\] | \[6603.54, 6603.56\] | \[0.91, 1.06\] |
-| t_nu | \[6605.41, 6606.12\] | \[6603.50, 6603.88\] | \[6601.59, 6601.69\] | \[1.91, 2.24\] |
+| t_nu | \[6605.25, 6606.22\] | \[6603.43, 6603.92\] | \[6601.61, 6601.76\] | \[1.80, 2.31\] |
 
 For the Gaussian model (only), we can compute the DIC in closed form.
 
@@ -566,7 +566,7 @@ estcondD <- sapply(seq_len(nrow(wmeans)), function(j) {
 pd_C <- avgcondD - estcondD
 DIC_C <- avgcondD + pd_C
 print(range(avgcondD))
-#> [1] 6119.713 6122.856
+#> [1] 6120.433 6123.126
 ```
 
 Because the $`w_i`$ are independent gamma variables given $`y_i`$, the
@@ -657,11 +657,11 @@ knitr::kable(out, align = "c")
 |  | mean | median | mode |
 |:---|:--:|:--:|:--:|
 | D evaluated at truth | 5712.66 | 5723.86 | 5831.04 |
-| D evaluated at estimator | \[5711.84, 5714.60\] | \[5722.75, 5727.17\] | \[6025.40, 6171.27\] |
+| D evaluated at estimator | \[5712.23, 5714.97\] | \[5723.38, 5727.17\] | \[6033.18, 6116.68\] |
 | penalty term | 408.62 | 397.43 | 290.24 |
-| estimated penalty term | \[407.88, 408.90\] | \[395.61, 397.82\] | \[-49.92, 95.33\] |
+| estimated penalty term | \[408.02, 408.82\] | \[395.61, 398.07\] | \[4.20, 89.94\] |
 | DIC | 6529.91 | 6518.71 | 6411.53 |
-| estimated DIC | \[6527.59, 6531.32\] | \[6516.33, 6520.67\] | \[6071.42, 6216.06\] |
+| estimated DIC | \[6528.55, 6531.28\] | \[6516.56, 6520.49\] | \[6125.08, 6213.07\] |
 
 #### Example 12.10: CHF exchange rate data: Testing normal vs. Student t using hierarchical DIC
 
@@ -785,18 +785,18 @@ knitr::kable(out[as.vector(rbind(seq_len(n), (n + 1):(2 * n))), ])
 |  | DIC_C | pd_C | DIC_A | pd_A |
 |:---|:---|:---|:---|:---|
 | MAP draw: t_7 | \[6125, 6232\] | \[4, 108\] | \[10705, 10784\] | \[228, 309\] |
-| MAP draw: t_nu | \[5958, 6070\] | \[-127, -11\] | \[11328, 11523\] | \[583, 811\] |
+| MAP draw: t_nu | \[5902, 6092\] | \[-180, 12\] | \[11280, 11593\] | \[593, 860\] |
 | joint mode: t_7 | \[6779, 6785\] | \[658, 662\] | \[13956, 13971\] | \[3484, 3492\] |
-| joint mode: t_nu | \[5247, 5269\] | \[-828, -817\] | \[35781, 35884\] | \[25069, 25120\] |
+| joint mode: t_nu | \[5255, 5282\] | \[-824, -810\] | \[35729, 35831\] | \[25043, 25094\] |
 | mean: t_7 | \[6529, 6533\] | \[408, 409\] | \[12918, 12931\] | \[2446, 2454\] |
-| mean: t_nu | \[6541, 6544\] | \[456, 468\] | \[13101, 13131\] | \[2367, 2389\] |
+| mean: t_nu | \[6540, 6545\] | \[452, 463\] | \[13077, 13106\] | \[2366, 2390\] |
 | median: t_7 | \[6518, 6522\] | \[396, 399\] | \[13365, 13377\] | \[2893, 2899\] |
-| median: t_nu | \[6523, 6528\] | \[440, 450\] | \[13547, 13620\] | \[2825, 2895\] |
+| median: t_nu | \[6524, 6530\] | \[436, 447\] | \[13556, 13615\] | \[2831, 2885\] |
 
 Only the posterior mean and the posterior median give stable and
 plausible results for both models; the MAP draw is very noisy across
 batches with $`p_D^C`$ close to zero or negative, and the joint mode
-found through optimixation inflates $`p_D`$ for $`t_7`$ and is
+found through optimization inflates $`p_D`$ for $`t_7`$ and is
 degenerate for $`t_\nu`$.
 
 ### Section 12.2.4: Widely applicable information criterion (WAIC)
@@ -850,7 +850,7 @@ knitr::kable(out)
 |:---|:---|:---|:---|:---|
 | Gaussian | \[6910.80, 6911.71\] | \[4.81, 5.49\] |  |  |
 | t_7 | \[6605.37, 6605.70\] | \[0.92, 1.07\] | \[6484.32, 6489.21\] | \[302.16, 304.67\] |
-| t_nu | \[6605.84, 6606.61\] | \[2.31, 2.76\] | \[6466.17, 6476.91\] | \[321.35, 325.31\] |
+| t_nu | \[6605.62, 6606.82\] | \[2.17, 2.86\] | \[6467.52, 6479.88\] | \[322.02, 326.31\] |
 
 For the Gaussian model (only), we can compute the WAIC in closed form.
 
@@ -883,17 +883,7 @@ kurtosis <- N * sum(y^4) / sum(y^2)^2
 
 #### Example 12.?: CHF exchange rate data: Testing normal vs. t using LPDS
 
-We first set the prior parameters as in Example 10.9.
-
-``` r
-
-nu <- 7
-c10 <- c30 <- 3
-C10 <- 3
-C30 <- (nu - 2) / nu * C10
-```
-
-Next, we define our expanding estimation window.
+First, we define our expanding estimation window.
 
 ``` r
 
@@ -905,11 +895,15 @@ one-step ahead predictive likelihood. For the normal model, this can be
 done analytically, for the Student t model (both with nu fixed and
 otherwise), we need MCMC draws.
 
-Note that we used a “warm start” in the sense that sample means of
-posterior draws from previous runs are used as starting values for
-consecutive runs.
+Note that we used a “warm start” in the sense that the last posterior
+draw from previous runs are used as starting values for consecutive
+runs.
 
 ``` r
+
+nu <- 7
+c10 <- c30 <- 2.5
+C10 <- C30 <- 1.5
 
 set.seed(seed)
 M <- 1000 / mcmcspeedup
@@ -937,7 +931,7 @@ for (i in seq_along(trainends)) {
                    startsigma2 = startsigma2_nufix)
   logpreddraws <- dstudt(ytest, 0, sqrt(draws$sigma2s), draws$nus, log = TRUE)
   LPDS[2, i] <- logmeanexp(logpreddraws)
-  startsigma2_nufix <- mean(draws$sigma2s)
+  startsigma2_nufix <- tail(draws$sigma2s, 1)
   
   # Student t model (nu unknown)
   res <- sampler2(ytrain, M, burnin, c30, C30, lambda,
@@ -945,9 +939,9 @@ for (i in seq_along(trainends)) {
   draws <- res$draws
   logpreddraws <- dstudt(ytest, 0, sqrt(draws$sigma2s), draws$nus, log = TRUE)
   LPDS[3, i] <- logmeanexp(logpreddraws)
-  startsigma2_nuest <- mean(draws$sigma2s)
-  startnu <- mean(draws$nus)
-  nudraws[, i] <- draws$nus
+  startsigma2_nuest <- tail(draws$sigma2s, 1)
+  startnu <- tail(draws$nus, 1)
+  nudraws[, i] <- draws$nus # Store all nu draws for later comparison
 }
 ```
 
@@ -967,7 +961,6 @@ logBF <- LPDS[2, ] - LPDS[1, ]
 cumlogBF <- cumsum(logBF)
 cols <- rgb(logBF < 0, 0, logBF > 0, .5)
 plot(xs, cumlogBF, col = cols, axes = FALSE, xlab = "", ylab = "", pch = 16)
-abline(h = 0, lty = 3, lwd = 1.6)
 cols[abs(logBF) < 0.03 * abs(cumlogBF[length(cumlogBF)])] <- NA
 segments(xs[-length(xs)], cumlogBF[-length(cumlogBF)], xs[-1], cumlogBF[-1],
          col = cols[-1], lwd = 2)
@@ -981,20 +974,18 @@ legend("topleft",
                 "(" * .(round(100 * mean(logBF < 0))) * "%)")),
        col = rgb(c(0, 1), 0, c(1, 0), .5), pch = 16, lty = 1, lwd = 2)
 
-quants <- apply(nudraws, 2, quantile, c(0.05, 0.1, 0.25, 0.5, 0.75, 0.9, 0.95))
+quants <- apply(nudraws, 2, quantile, c(0.05, 0.25, 0.5, 0.75,  0.95))
 plot(NULL, xlim = range(xs), ylim = range(quants), xlab = "Time", ylab = "",
      yaxt = "n")
 pxs <- c(xs[1], xs, rev(xs))
 polygon(pxs, c(quants["25%", 1], quants["75%", ], rev(quants["25%", ])),
-        col = rgb(0, 0, 0, .2), border = NA)
-polygon(pxs, c(quants["10%", 1], quants["90%", ], rev(quants["10%", ])),
-        col = rgb(0, 0, 0, .2), border = NA)
+        col = rgb(0, 100/255, 0, .4), border = NA)
 polygon(pxs, c(quants["5%", 1], quants["95%", ], rev(quants["5%", ])),
-        col = rgb(0, 0, 0, .2), border = NA)
-axis(4, col = "darkgrey", col.axis = "darkgrey")
+        col = rgb(0, 100/255, 0, .4), border = NA)
+axis(4, col = "darkgreen", col.axis = "darkgreen")
 mtext(expression("Credible intervals of " * p(nu * "|" * bold(y))), side = 4,
-      line = 1.7, col = "darkgrey")
-abline(h = 7, lty = 3, col = "darkgray", lwd = 1.5)
+      line = 1.7, col = "darkgreen")
+abline(h = 7, lty = 3, col = "darkgreen", lwd = 1.5)
 
 par(new = TRUE)
 logBF <- LPDS[3, ] - LPDS[2, ]
@@ -1006,7 +997,6 @@ segments(xs[-length(xs)], cumlogBF[-length(cumlogBF)], xs[-1], cumlogBF[-1],
          col = cols[-1], lwd = 2)
 axis(2)
 mtext(expression("Cumulative " * log ~ BF[4:3]), side = 2, line = 1.7)
-abline(h = 0, lty = 3, lwd = 1.5)
 legend("topright",
        legend = list(
          bquote(widehat(plain(LPDS))[t](M[4]) > widehat(plain(LPDS))[t](M[3]) ~
@@ -1016,15 +1006,63 @@ legend("topright",
        col = rgb(c(0, 1), 0, c(1, 0), .5), pch = 16, lty = 1, lwd = 2)
 ```
 
-![](Chapter12_files/figure-html/unnamed-chunk-38-1.png)
+![](Chapter12_files/figure-html/unnamed-chunk-37-1.png)
+
+#### Example 12.?: CHF exchange rate data: XXX
+
+``` r
+
+N0 <- 1
+c0 <- 2.5
+C0 <- 1.5
+N <- length(y)
+mu <- c(0, cumsum(y[-N]) / (N0 + 1:(N - 1)))
+cTm1 <- c0 + 0:(N - 1) / 2
+CTm1 <- C0 + (c(0, cumsum(y[-N]^2)) - (N0 + 0:(N - 1)) * mu^2) / 2
+sigma2 <- CTm1 * (N0 + 1:N) / ((N0 + 0:(N - 1)) * cTm1)
+LPDS <- dstudt(y, mu, sqrt(sigma2), 2 * cTm1, log = TRUE)
+# Gaussian with the same mean and variance as the Student t predictive
+pLPDS1 <- dnorm(y, mu, sqrt(sigma2 * cTm1 / (cTm1 - 1)), log = TRUE)
+# Gaussian plug-in: posterior mean of sigma^2 as the variance
+pLPDS2 <- dnorm(y, mu, sqrt(CTm1 / (cTm1 - 1)), log = TRUE)
+# Gaussian plug-in: posterior mode of sigma^2 as the variance
+pLPDS3 <- dnorm(y, mu, sqrt(CTm1 / (cTm1 + 1)), log = TRUE)
+
+knitr::kable(data.frame(
+  predictive = c("Student t", "Gaussian, same moments",
+                 "Gaussian plug-in (posterior mean of sigma^2)",
+                 "Gaussian plug-in (posterior mode of sigma^2)"),
+  LPDS = c(sum(LPDS), sum(pLPDS1), sum(pLPDS2), sum(pLPDS3))),
+  digits = 3)
+```
+
+| predictive                                   |      LPDS |
+|:---------------------------------------------|----------:|
+| Student t                                    | -3458.848 |
+| Gaussian, same moments                       | -3461.501 |
+| Gaussian plug-in (posterior mean of sigma^2) | -3461.753 |
+| Gaussian plug-in (posterior mode of sigma^2) | -3463.796 |
+
+``` r
+
+cumdiffs <- cbind(cumsum(LPDS - pLPDS1), cumsum(LPDS - pLPDS2))
+matplot(cumdiffs, type = "l", lty = 1, lwd = 1.5, col = 1:2, xlab = "Time",
+        ylab = "Cumulative LPDS difference")
+abline(h = 0, lty = 3)
+legend("topleft", c("Student t - Gaussian, same moments",
+                    "Student t - Gaussian plug-in"),
+       col = 1:2, lty = 1, lwd = 1.5, cex = 0.8)
+```
+
+![](Chapter12_files/figure-html/unnamed-chunk-39-1.png)
 
 ## Section 12.4: Comparative model assessment through scoring rules
 
 ### Section 12.4.1: Posterior predictive model checking
 
-#### Example 12.12: Road saftey data: Bayesian Model criticism
+#### Example 12.12: Road safety data: Bayesian Model criticism
 
-We use the senior data to show poserior predictive model checking. We
+We use the senior data to show posterior predictive model checking. We
 first consider the overdispersion statistic
 $`T_o(\mathbf{y})=s12_y-\bar{y}`$.
 
@@ -1066,7 +1104,7 @@ text(1.5,0.3,labels="observed")
 arrows(1.48,0.28,Tobs+0.01, 0.01, length=0.1)
 ```
 
-![](Chapter12_files/figure-html/unnamed-chunk-39-1.png)
+![](Chapter12_files/figure-html/unnamed-chunk-40-1.png)
 
 ``` r
 
@@ -1088,47 +1126,4 @@ text(5,0.3,labels="observed")
 arrows(4.98,0.28,xcoord+0.02, 0.02, length=0.1 )
 ```
 
-![](Chapter12_files/figure-html/unnamed-chunk-40-1.png) \### Example
-12.?: CHF exchange rate data: XXX
-
-``` r
-
-N0 <- 1
-c0 <- 2.5
-C0 <- 1.5
-N <- length(y)
-mu <- c(0, cumsum(y[-N]) / (N0 + 1:(N - 1)))
-cTm1 <- c0 + 0:(N - 1) / 2
-CTm1 <- C0 + (c(0, cumsum(y[-N]^2)) - (N0 + 0:(N - 1)) * mu^2) / 2
-sigma2 <- CTm1 * (N0 + 1:N) / ((N0 + 0:(N - 1)) * cTm1)
-LPDS <- dstudt(y, mu, sqrt(sigma2), 2 * cTm1, log = TRUE)
-# Gaussian with the same mean and variance as the Student t predictive
-pLPDS1 <- dnorm(y, mu, sqrt(sigma2 * cTm1 / (cTm1 - 1)), log = TRUE)
-# Gaussian plug-in: posterior mean of sigma^2 as the variance
-pLPDS2 <- dnorm(y, mu, sqrt(CTm1 / (cTm1 - 1)), log = TRUE)
-
-knitr::kable(data.frame(
-  predictive = c("Student t", "Gaussian, same moments",
-                 "Gaussian plug-in (posterior mean of sigma^2)"),
-  LPDS = c(sum(LPDS), sum(pLPDS1), sum(pLPDS2))),
-  digits = 3)
-```
-
-| predictive                                   |     LPDS |
-|:---------------------------------------------|---------:|
-| Student t                                    | -458.657 |
-| Gaussian, same moments                       | -475.944 |
-| Gaussian plug-in (posterior mean of sigma^2) | -500.229 |
-
-``` r
-
-cumdiffs <- cbind(cumsum(LPDS - pLPDS1), cumsum(LPDS - pLPDS2))
-matplot(cumdiffs, type = "l", lty = 1, lwd = 1.5, col = 1:2, xlab = "Time",
-        ylab = "Cumulative LPDS difference")
-abline(h = 0, lty = 3)
-legend("topleft", c("Student t - Gaussian, same moments",
-                    "Student t - Gaussian plug-in"),
-       col = 1:2, lty = 1, lwd = 1.5, cex = 0.8)
-```
-
-![](Chapter12_files/figure-html/unnamed-chunk-42-1.png)
+![](Chapter12_files/figure-html/unnamed-chunk-41-1.png)

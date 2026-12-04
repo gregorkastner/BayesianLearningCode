@@ -464,7 +464,7 @@ scale.</p>
 <h4 id="example-12-6-chf-exchange-rate-data-testing-normal-vs--t-using-dic">Example 12.6: CHF exchange rate data: Testing normal vs. t using
 DIC<a class="anchor" aria-label="anchor" href="#example-12-6-chf-exchange-rate-data-testing-normal-vs--t-using-dic"></a>
 </h4>
-<p>We will store the MCMC draws of the three models in questions.</p>
+<p>We will store the MCMC draws of the three models in question.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">draws</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">vector</a></span><span class="op">(</span><span class="st">"list"</span>, <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
 <p>Under the zero-mean Gaussian model, the posterior of
@@ -553,13 +553,6 @@ intercept.</p>
 <span></span>
 <span>  <span class="va">accepts</span> <span class="op">&lt;-</span> <span class="fl">0L</span></span>
 <span>  <span class="kw">for</span> <span class="op">(</span><span class="va">m</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="op">(</span><span class="va">burnin</span> <span class="op">+</span> <span class="va">M</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>    <span class="co"># sample w (W-DA)</span></span>
-<span>    <span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/GammaDist.html" class="external-link">rgamma</a></span><span class="op">(</span><span class="va">N</span>, <span class="op">(</span><span class="va">nu</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span> <span class="op">/</span><span class="fl">2</span>, <span class="op">(</span><span class="va">nu</span> <span class="op">+</span> <span class="va">y</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="va">sigma2</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
-<span>  </span>
-<span>    <span class="co"># sample sigma^2 (S-DA)</span></span>
-<span>    <span class="va">CN</span> <span class="op">&lt;-</span> <span class="va">C0</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/crossprod.html" class="external-link">crossprod</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span> <span class="op">*</span> <span class="va">y</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span></span>
-<span>    <span class="va">sigma2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/InvGammaDist.html">rinvgamma</a></span><span class="op">(</span><span class="fl">1</span>, <span class="va">cN</span>, <span class="va">CN</span><span class="op">)</span></span>
-<span></span>
 <span>    <span class="co"># sample nu (N-MH)</span></span>
 <span>    <span class="va">nuprop</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">rnorm</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">nu</span><span class="op">)</span>, <span class="va">cnu</span><span class="op">)</span><span class="op">)</span></span>
 <span>    <span class="va">logR</span> <span class="op">&lt;-</span> <span class="fu">loglik</span><span class="op">(</span><span class="va">y</span>, <span class="va">sigma2</span>, <span class="va">nuprop</span><span class="op">)</span> <span class="op">-</span></span>
@@ -573,6 +566,13 @@ intercept.</p>
 <span>      <span class="va">nu</span> <span class="op">&lt;-</span> <span class="va">nuprop</span></span>
 <span>      <span class="kw">if</span> <span class="op">(</span><span class="va">m</span> <span class="op">&gt;</span> <span class="va">burnin</span><span class="op">)</span> <span class="va">accepts</span> <span class="op">&lt;-</span> <span class="va">accepts</span> <span class="op">+</span> <span class="fl">1L</span></span>
 <span>    <span class="op">}</span></span>
+<span>    </span>
+<span>    <span class="co"># sample w (W-DA)</span></span>
+<span>    <span class="va">w</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/GammaDist.html" class="external-link">rgamma</a></span><span class="op">(</span><span class="va">N</span>, <span class="op">(</span><span class="va">nu</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span> <span class="op">/</span><span class="fl">2</span>, <span class="op">(</span><span class="va">nu</span> <span class="op">+</span> <span class="va">y</span><span class="op">^</span><span class="fl">2</span> <span class="op">/</span> <span class="va">sigma2</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span></span>
+<span>  </span>
+<span>    <span class="co"># sample sigma^2 (S-DA)</span></span>
+<span>    <span class="va">CN</span> <span class="op">&lt;-</span> <span class="va">C0</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/crossprod.html" class="external-link">crossprod</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">w</span><span class="op">)</span> <span class="op">*</span> <span class="va">y</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span></span>
+<span>    <span class="va">sigma2</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/InvGammaDist.html">rinvgamma</a></span><span class="op">(</span><span class="fl">1</span>, <span class="va">cN</span>, <span class="va">CN</span><span class="op">)</span></span>
 <span></span>
 <span>    <span class="co"># store the results</span></span>
 <span>    <span class="kw">if</span> <span class="op">(</span><span class="va">m</span> <span class="op">&gt;</span> <span class="va">burnin</span> <span class="op">&amp;&amp;</span> <span class="op">(</span><span class="va">m</span> <span class="op">-</span> <span class="va">burnin</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/Arithmetic.html" class="external-link">%%</a></span> <span class="va">thin</span> <span class="op">==</span> <span class="fl">0L</span><span class="op">)</span> <span class="op">{</span></span>
@@ -589,7 +589,7 @@ intercept.</p>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">sampler2</span><span class="op">(</span><span class="va">y</span>, <span class="va">M</span>, <span class="va">burnin</span>, <span class="va">c0</span>, <span class="va">C0</span>, <span class="va">lambda</span><span class="op">)</span></span>
 <span><span class="va">draws</span><span class="op">[[</span><span class="fl">3</span><span class="op">]</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">res</span><span class="op">$</span><span class="va">draws</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">acceptrate</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 0.2953</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 0.2928</span></span></code></pre></div>
 <p>We can now estimate the DIC from the draws. First, we define the
 deviance function
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>D</mi><annotation encoding="application/x-tex">D</annotation></semantics></math>.</p>
@@ -667,10 +667,10 @@ averages, the effective number of parameters, and, finally, DIC.</p>
 </tr>
 <tr class="odd">
 <td align="left">t_nu</td>
-<td align="left">[6605.41, 6606.12]</td>
-<td align="left">[6603.50, 6603.88]</td>
-<td align="left">[6601.59, 6601.69]</td>
-<td align="left">[1.91, 2.24]</td>
+<td align="left">[6605.25, 6606.22]</td>
+<td align="left">[6603.43, 6603.92]</td>
+<td align="left">[6601.61, 6601.76]</td>
+<td align="left">[1.80, 2.31]</td>
 </tr>
 </tbody>
 </table>
@@ -747,7 +747,7 @@ are easily available, and we can estimate the quantities of interest via
 <span><span class="va">pd_C</span> <span class="op">&lt;-</span> <span class="va">avgcondD</span> <span class="op">-</span> <span class="va">estcondD</span></span>
 <span><span class="va">DIC_C</span> <span class="op">&lt;-</span> <span class="va">avgcondD</span> <span class="op">+</span> <span class="va">pd_C</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">avgcondD</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="co">#&gt; [1] 6119.713 6122.856</span></span></code></pre></div>
+<span><span class="co">#&gt; [1] 6120.433 6123.126</span></span></code></pre></div>
 <p>Because the
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>w</mi><mi>i</mi></msub><annotation encoding="application/x-tex">w_i</annotation></semantics></math>
 are independent gamma variables given
@@ -845,9 +845,9 @@ by the range of the Monte Carlo estimates over the ten batches.</p>
 </tr>
 <tr class="even">
 <td align="left">D evaluated at estimator</td>
-<td align="center">[5711.84, 5714.60]</td>
-<td align="center">[5722.75, 5727.17]</td>
-<td align="center">[6025.40, 6171.27]</td>
+<td align="center">[5712.23, 5714.97]</td>
+<td align="center">[5723.38, 5727.17]</td>
+<td align="center">[6033.18, 6116.68]</td>
 </tr>
 <tr class="odd">
 <td align="left">penalty term</td>
@@ -857,9 +857,9 @@ by the range of the Monte Carlo estimates over the ten batches.</p>
 </tr>
 <tr class="even">
 <td align="left">estimated penalty term</td>
-<td align="center">[407.88, 408.90]</td>
-<td align="center">[395.61, 397.82]</td>
-<td align="center">[-49.92, 95.33]</td>
+<td align="center">[408.02, 408.82]</td>
+<td align="center">[395.61, 398.07]</td>
+<td align="center">[4.20, 89.94]</td>
 </tr>
 <tr class="odd">
 <td align="left">DIC</td>
@@ -869,9 +869,9 @@ by the range of the Monte Carlo estimates over the ten batches.</p>
 </tr>
 <tr class="even">
 <td align="left">estimated DIC</td>
-<td align="center">[6527.59, 6531.32]</td>
-<td align="center">[6516.33, 6520.67]</td>
-<td align="center">[6071.42, 6216.06]</td>
+<td align="center">[6528.55, 6531.28]</td>
+<td align="center">[6516.56, 6520.49]</td>
+<td align="center">[6125.08, 6213.07]</td>
 </tr>
 </tbody>
 </table>
@@ -1040,10 +1040,10 @@ in one table. The entries are the ranges over the ten batches.</p>
 </tr>
 <tr class="even">
 <td align="left">MAP draw: t_nu</td>
-<td align="left">[5958, 6070]</td>
-<td align="left">[-127, -11]</td>
-<td align="left">[11328, 11523]</td>
-<td align="left">[583, 811]</td>
+<td align="left">[5902, 6092]</td>
+<td align="left">[-180, 12]</td>
+<td align="left">[11280, 11593]</td>
+<td align="left">[593, 860]</td>
 </tr>
 <tr class="odd">
 <td align="left">joint mode: t_7</td>
@@ -1054,10 +1054,10 @@ in one table. The entries are the ranges over the ten batches.</p>
 </tr>
 <tr class="even">
 <td align="left">joint mode: t_nu</td>
-<td align="left">[5247, 5269]</td>
-<td align="left">[-828, -817]</td>
-<td align="left">[35781, 35884]</td>
-<td align="left">[25069, 25120]</td>
+<td align="left">[5255, 5282]</td>
+<td align="left">[-824, -810]</td>
+<td align="left">[35729, 35831]</td>
+<td align="left">[25043, 25094]</td>
 </tr>
 <tr class="odd">
 <td align="left">mean: t_7</td>
@@ -1068,10 +1068,10 @@ in one table. The entries are the ranges over the ten batches.</p>
 </tr>
 <tr class="even">
 <td align="left">mean: t_nu</td>
-<td align="left">[6541, 6544]</td>
-<td align="left">[456, 468]</td>
-<td align="left">[13101, 13131]</td>
-<td align="left">[2367, 2389]</td>
+<td align="left">[6540, 6545]</td>
+<td align="left">[452, 463]</td>
+<td align="left">[13077, 13106]</td>
+<td align="left">[2366, 2390]</td>
 </tr>
 <tr class="odd">
 <td align="left">median: t_7</td>
@@ -1082,10 +1082,10 @@ in one table. The entries are the ranges over the ten batches.</p>
 </tr>
 <tr class="even">
 <td align="left">median: t_nu</td>
-<td align="left">[6523, 6528]</td>
-<td align="left">[440, 450]</td>
-<td align="left">[13547, 13620]</td>
-<td align="left">[2825, 2895]</td>
+<td align="left">[6524, 6530]</td>
+<td align="left">[436, 447]</td>
+<td align="left">[13556, 13615]</td>
+<td align="left">[2831, 2885]</td>
 </tr>
 </tbody>
 </table>
@@ -1093,7 +1093,7 @@ in one table. The entries are the ranges over the ten batches.</p>
 plausible results for both models; the MAP draw is very noisy across
 batches with
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msubsup><mi>p</mi><mi>D</mi><mi>C</mi></msubsup><annotation encoding="application/x-tex">p_D^C</annotation></semantics></math>
-close to zero or negative, and the joint mode found through optimixation
+close to zero or negative, and the joint mode found through optimization
 inflates
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><msub><mi>p</mi><mi>D</mi></msub><annotation encoding="application/x-tex">p_D</annotation></semantics></math>
 for
@@ -1181,10 +1181,10 @@ WAIC<a class="anchor" aria-label="anchor" href="#example-12--chf-exchange-rate-d
 </tr>
 <tr class="odd">
 <td align="left">t_nu</td>
-<td align="left">[6605.84, 6606.61]</td>
-<td align="left">[2.31, 2.76]</td>
-<td align="left">[6466.17, 6476.91]</td>
-<td align="left">[321.35, 325.31]</td>
+<td align="left">[6605.62, 6606.82]</td>
+<td align="left">[2.17, 2.86]</td>
+<td align="left">[6467.52, 6479.88]</td>
+<td align="left">[322.02, 326.31]</td>
 </tr>
 </tbody>
 </table>
@@ -1224,24 +1224,22 @@ rules<a class="anchor" aria-label="anchor" href="#section-12-3-comparative-model
 <h4 id="example-12--chf-exchange-rate-data-testing-normal-vs--t-using-lpds">Example 12.?: CHF exchange rate data: Testing normal vs. t using
 LPDS<a class="anchor" aria-label="anchor" href="#example-12--chf-exchange-rate-data-testing-normal-vs--t-using-lpds"></a>
 </h4>
-<p>We first set the prior parameters as in Example 10.9.</p>
+<p>First, we define our expanding estimation window.</p>
 <div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">nu</span> <span class="op">&lt;-</span> <span class="fl">7</span></span>
-<span><span class="va">c10</span> <span class="op">&lt;-</span> <span class="va">c30</span> <span class="op">&lt;-</span> <span class="fl">3</span></span>
-<span><span class="va">C10</span> <span class="op">&lt;-</span> <span class="fl">3</span></span>
-<span><span class="va">C30</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="va">nu</span> <span class="op">-</span> <span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="va">nu</span> <span class="op">*</span> <span class="va">C10</span></span></code></pre></div>
-<p>Next, we define our expanding estimation window.</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">trainends</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="fl">2000</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span></code></pre></div>
 <p>Now we run the prediction on the expanding window and evaluate the
 one-step ahead predictive likelihood. For the normal model, this can be
 done analytically, for the Student t model (both with nu fixed and
 otherwise), we need MCMC draws.</p>
-<p>Note that we used a “warm start” in the sense that sample means of
-posterior draws from previous runs are used as starting values for
-consecutive runs.</p>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="va">seed</span><span class="op">)</span></span>
+<p>Note that we used a “warm start” in the sense that the last posterior
+draw from previous runs are used as starting values for consecutive
+runs.</p>
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">nu</span> <span class="op">&lt;-</span> <span class="fl">7</span></span>
+<span><span class="va">c10</span> <span class="op">&lt;-</span> <span class="va">c30</span> <span class="op">&lt;-</span> <span class="fl">2.5</span></span>
+<span><span class="va">C10</span> <span class="op">&lt;-</span> <span class="va">C30</span> <span class="op">&lt;-</span> <span class="fl">1.5</span></span>
+<span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="va">seed</span><span class="op">)</span></span>
 <span><span class="va">M</span> <span class="op">&lt;-</span> <span class="fl">1000</span> <span class="op">/</span> <span class="va">mcmcspeedup</span></span>
 <span><span class="va">burnin</span> <span class="op">&lt;-</span> <span class="fl">100</span> <span class="op">/</span> <span class="va">mcmcspeedup</span></span>
 <span></span>
@@ -1267,7 +1265,7 @@ consecutive runs.</p>
 <span>                   startsigma2 <span class="op">=</span> <span class="va">startsigma2_nufix</span><span class="op">)</span></span>
 <span>  <span class="va">logpreddraws</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/StudTDist.html">dstudt</a></span><span class="op">(</span><span class="va">ytest</span>, <span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">draws</span><span class="op">$</span><span class="va">sigma2s</span><span class="op">)</span>, <span class="va">draws</span><span class="op">$</span><span class="va">nus</span>, log <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span>  <span class="va">LPDS</span><span class="op">[</span><span class="fl">2</span>, <span class="va">i</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/Logsumexp.html">logmeanexp</a></span><span class="op">(</span><span class="va">logpreddraws</span><span class="op">)</span></span>
-<span>  <span class="va">startsigma2_nufix</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">draws</span><span class="op">$</span><span class="va">sigma2s</span><span class="op">)</span></span>
+<span>  <span class="va">startsigma2_nufix</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">draws</span><span class="op">$</span><span class="va">sigma2s</span>, <span class="fl">1</span><span class="op">)</span></span>
 <span>  </span>
 <span>  <span class="co"># Student t model (nu unknown)</span></span>
 <span>  <span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">sampler2</span><span class="op">(</span><span class="va">ytrain</span>, <span class="va">M</span>, <span class="va">burnin</span>, <span class="va">c30</span>, <span class="va">C30</span>, <span class="va">lambda</span>,</span>
@@ -1275,12 +1273,12 @@ consecutive runs.</p>
 <span>  <span class="va">draws</span> <span class="op">&lt;-</span> <span class="va">res</span><span class="op">$</span><span class="va">draws</span></span>
 <span>  <span class="va">logpreddraws</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/StudTDist.html">dstudt</a></span><span class="op">(</span><span class="va">ytest</span>, <span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">draws</span><span class="op">$</span><span class="va">sigma2s</span><span class="op">)</span>, <span class="va">draws</span><span class="op">$</span><span class="va">nus</span>, log <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span>  <span class="va">LPDS</span><span class="op">[</span><span class="fl">3</span>, <span class="va">i</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/Logsumexp.html">logmeanexp</a></span><span class="op">(</span><span class="va">logpreddraws</span><span class="op">)</span></span>
-<span>  <span class="va">startsigma2_nuest</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">draws</span><span class="op">$</span><span class="va">sigma2s</span><span class="op">)</span></span>
-<span>  <span class="va">startnu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">draws</span><span class="op">$</span><span class="va">nus</span><span class="op">)</span></span>
-<span>  <span class="va">nudraws</span><span class="op">[</span>, <span class="va">i</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">draws</span><span class="op">$</span><span class="va">nus</span></span>
+<span>  <span class="va">startsigma2_nuest</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">draws</span><span class="op">$</span><span class="va">sigma2s</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="va">startnu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">draws</span><span class="op">$</span><span class="va">nus</span>, <span class="fl">1</span><span class="op">)</span></span>
+<span>  <span class="va">nudraws</span><span class="op">[</span>, <span class="va">i</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">draws</span><span class="op">$</span><span class="va">nus</span> <span class="co"># Store all nu draws for later comparison</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <p>Now we compare and visualize.</p>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">xs</span> <span class="op">&lt;-</span> <span class="va">trainends</span> <span class="op">+</span> <span class="fl">1</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">xs</span>, <span class="va">y</span><span class="op">[</span><span class="va">xs</span><span class="op">]</span>, col <span class="op">=</span> <span class="st">"darkgrey"</span>, xlab <span class="op">=</span> <span class="st">"Time"</span>, ylab <span class="op">=</span> <span class="st">""</span>, yaxt <span class="op">=</span> <span class="st">"n"</span>,</span>
@@ -1293,7 +1291,6 @@ consecutive runs.</p>
 <span><span class="va">cumlogBF</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="va">logBF</span><span class="op">)</span></span>
 <span><span class="va">cols</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/rgb.html" class="external-link">rgb</a></span><span class="op">(</span><span class="va">logBF</span> <span class="op">&lt;</span> <span class="fl">0</span>, <span class="fl">0</span>, <span class="va">logBF</span> <span class="op">&gt;</span> <span class="fl">0</span>, <span class="fl">.5</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="va">xs</span>, <span class="va">cumlogBF</span>, col <span class="op">=</span> <span class="va">cols</span>, axes <span class="op">=</span> <span class="cn">FALSE</span>, xlab <span class="op">=</span> <span class="st">""</span>, ylab <span class="op">=</span> <span class="st">""</span>, pch <span class="op">=</span> <span class="fl">16</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fl">0</span>, lty <span class="op">=</span> <span class="fl">3</span>, lwd <span class="op">=</span> <span class="fl">1.6</span><span class="op">)</span></span>
 <span><span class="va">cols</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">logBF</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fl">0.03</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">abs</a></span><span class="op">(</span><span class="va">cumlogBF</span><span class="op">[</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">cumlogBF</span><span class="op">)</span><span class="op">]</span><span class="op">)</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="cn">NA</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/segments.html" class="external-link">segments</a></span><span class="op">(</span><span class="va">xs</span><span class="op">[</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">xs</span><span class="op">)</span><span class="op">]</span>, <span class="va">cumlogBF</span><span class="op">[</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">cumlogBF</span><span class="op">)</span><span class="op">]</span>, <span class="va">xs</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span>, <span class="va">cumlogBF</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span>,</span>
 <span>         col <span class="op">=</span> <span class="va">cols</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span>, lwd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
@@ -1307,20 +1304,18 @@ consecutive runs.</p>
 <span>                <span class="st">"("</span> <span class="op">*</span> <span class="fu">.</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">logBF</span> <span class="op">&lt;</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="st">"%)"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>       col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/rgb.html" class="external-link">rgb</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fl">.5</span><span class="op">)</span>, pch <span class="op">=</span> <span class="fl">16</span>, lty <span class="op">=</span> <span class="fl">1</span>, lwd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span></span>
-<span><span class="va">quants</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">nudraws</span>, <span class="fl">2</span>, <span class="va">quantile</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">0.1</span>, <span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">0.75</span>, <span class="fl">0.9</span>, <span class="fl">0.95</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">quants</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/apply.html" class="external-link">apply</a></span><span class="op">(</span><span class="va">nudraws</span>, <span class="fl">2</span>, <span class="va">quantile</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0.05</span>, <span class="fl">0.25</span>, <span class="fl">0.5</span>, <span class="fl">0.75</span>,  <span class="fl">0.95</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/plot.default.html" class="external-link">plot</a></span><span class="op">(</span><span class="cn">NULL</span>, xlim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">xs</span><span class="op">)</span>, ylim <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/range.html" class="external-link">range</a></span><span class="op">(</span><span class="va">quants</span><span class="op">)</span>, xlab <span class="op">=</span> <span class="st">"Time"</span>, ylab <span class="op">=</span> <span class="st">""</span>,</span>
 <span>     yaxt <span class="op">=</span> <span class="st">"n"</span><span class="op">)</span></span>
 <span><span class="va">pxs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">xs</span><span class="op">[</span><span class="fl">1</span><span class="op">]</span>, <span class="va">xs</span>, <span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="va">xs</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/polygon.html" class="external-link">polygon</a></span><span class="op">(</span><span class="va">pxs</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">quants</span><span class="op">[</span><span class="st">"25%"</span>, <span class="fl">1</span><span class="op">]</span>, <span class="va">quants</span><span class="op">[</span><span class="st">"75%"</span>, <span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="va">quants</span><span class="op">[</span><span class="st">"25%"</span>, <span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>        col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/rgb.html" class="external-link">rgb</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">.2</span><span class="op">)</span>, border <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/polygon.html" class="external-link">polygon</a></span><span class="op">(</span><span class="va">pxs</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">quants</span><span class="op">[</span><span class="st">"10%"</span>, <span class="fl">1</span><span class="op">]</span>, <span class="va">quants</span><span class="op">[</span><span class="st">"90%"</span>, <span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="va">quants</span><span class="op">[</span><span class="st">"10%"</span>, <span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>        col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/rgb.html" class="external-link">rgb</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">.2</span><span class="op">)</span>, border <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span>
+<span>        col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/rgb.html" class="external-link">rgb</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">100</span><span class="op">/</span><span class="fl">255</span>, <span class="fl">0</span>, <span class="fl">.4</span><span class="op">)</span>, border <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/polygon.html" class="external-link">polygon</a></span><span class="op">(</span><span class="va">pxs</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">quants</span><span class="op">[</span><span class="st">"5%"</span>, <span class="fl">1</span><span class="op">]</span>, <span class="va">quants</span><span class="op">[</span><span class="st">"95%"</span>, <span class="op">]</span>, <span class="fu"><a href="https://rdrr.io/r/base/rev.html" class="external-link">rev</a></span><span class="op">(</span><span class="va">quants</span><span class="op">[</span><span class="st">"5%"</span>, <span class="op">]</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>        col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/rgb.html" class="external-link">rgb</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">0</span>, <span class="fl">.2</span><span class="op">)</span>, border <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/axis.html" class="external-link">axis</a></span><span class="op">(</span><span class="fl">4</span>, col <span class="op">=</span> <span class="st">"darkgrey"</span>, col.axis <span class="op">=</span> <span class="st">"darkgrey"</span><span class="op">)</span></span>
+<span>        col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/rgb.html" class="external-link">rgb</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">100</span><span class="op">/</span><span class="fl">255</span>, <span class="fl">0</span>, <span class="fl">.4</span><span class="op">)</span>, border <span class="op">=</span> <span class="cn">NA</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/axis.html" class="external-link">axis</a></span><span class="op">(</span><span class="fl">4</span>, col <span class="op">=</span> <span class="st">"darkgreen"</span>, col.axis <span class="op">=</span> <span class="st">"darkgreen"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/mtext.html" class="external-link">mtext</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="st">"Credible intervals of "</span> <span class="op">*</span> <span class="fu">p</span><span class="op">(</span><span class="va">nu</span> <span class="op">*</span> <span class="st">"|"</span> <span class="op">*</span> <span class="fu">bold</span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>, side <span class="op">=</span> <span class="fl">4</span>,</span>
-<span>      line <span class="op">=</span> <span class="fl">1.7</span>, col <span class="op">=</span> <span class="st">"darkgrey"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fl">7</span>, lty <span class="op">=</span> <span class="fl">3</span>, col <span class="op">=</span> <span class="st">"darkgray"</span>, lwd <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span></span>
+<span>      line <span class="op">=</span> <span class="fl">1.7</span>, col <span class="op">=</span> <span class="st">"darkgreen"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fl">7</span>, lty <span class="op">=</span> <span class="fl">3</span>, col <span class="op">=</span> <span class="st">"darkgreen"</span>, lwd <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span></span>
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/par.html" class="external-link">par</a></span><span class="op">(</span>new <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
 <span><span class="va">logBF</span> <span class="op">&lt;-</span> <span class="va">LPDS</span><span class="op">[</span><span class="fl">3</span>, <span class="op">]</span> <span class="op">-</span> <span class="va">LPDS</span><span class="op">[</span><span class="fl">2</span>, <span class="op">]</span></span>
@@ -1332,7 +1327,6 @@ consecutive runs.</p>
 <span>         col <span class="op">=</span> <span class="va">cols</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span>, lwd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/axis.html" class="external-link">axis</a></span><span class="op">(</span><span class="fl">2</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/mtext.html" class="external-link">mtext</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/expression.html" class="external-link">expression</a></span><span class="op">(</span><span class="st">"Cumulative "</span> <span class="op">*</span> <span class="va">log</span> <span class="op">~</span> <span class="va">BF</span><span class="op">[</span><span class="fl">4</span><span class="op">:</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span>, side <span class="op">=</span> <span class="fl">2</span>, line <span class="op">=</span> <span class="fl">1.7</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fl">0</span>, lty <span class="op">=</span> <span class="fl">3</span>, lwd <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topright"</span>,</span>
 <span>       legend <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span></span>
 <span>         <span class="fu"><a href="https://rdrr.io/r/base/bquote.html" class="external-link">bquote</a></span><span class="op">(</span><span class="fu">widehat</span><span class="op">(</span><span class="fu">plain</span><span class="op">(</span><span class="va">LPDS</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="va">t</span><span class="op">]</span><span class="op">(</span><span class="va">M</span><span class="op">[</span><span class="fl">4</span><span class="op">]</span><span class="op">)</span> <span class="op">&gt;</span> <span class="fu">widehat</span><span class="op">(</span><span class="fu">plain</span><span class="op">(</span><span class="va">LPDS</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="va">t</span><span class="op">]</span><span class="op">(</span><span class="va">M</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span> <span class="op">~</span></span>
@@ -1340,7 +1334,67 @@ consecutive runs.</p>
 <span>         <span class="fu"><a href="https://rdrr.io/r/base/bquote.html" class="external-link">bquote</a></span><span class="op">(</span><span class="fu">widehat</span><span class="op">(</span><span class="fu">plain</span><span class="op">(</span><span class="va">LPDS</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="va">t</span><span class="op">]</span><span class="op">(</span><span class="va">M</span><span class="op">[</span><span class="fl">4</span><span class="op">]</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu">widehat</span><span class="op">(</span><span class="fu">plain</span><span class="op">(</span><span class="va">LPDS</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="va">t</span><span class="op">]</span><span class="op">(</span><span class="va">M</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span> <span class="op">~</span></span>
 <span>                <span class="st">"("</span> <span class="op">*</span> <span class="fu">.</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">logBF</span> <span class="op">&lt;</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="st">"%)"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>       col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/rgb.html" class="external-link">rgb</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fl">.5</span><span class="op">)</span>, pch <span class="op">=</span> <span class="fl">16</span>, lty <span class="op">=</span> <span class="fl">1</span>, lwd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-<p><img src="Chapter12_files/figure-html/unnamed-chunk-38-1.png" class="r-plt" alt="" width="768"></p>
+<p><img src="Chapter12_files/figure-html/unnamed-chunk-37-1.png" class="r-plt" alt="" width="768"></p>
+</div>
+<div class="section level4">
+<h4 id="example-12--chf-exchange-rate-data-xxx">Example 12.?: CHF exchange rate data: XXX<a class="anchor" aria-label="anchor" href="#example-12--chf-exchange-rate-data-xxx"></a>
+</h4>
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">N0</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
+<span><span class="va">c0</span> <span class="op">&lt;-</span> <span class="fl">2.5</span></span>
+<span><span class="va">C0</span> <span class="op">&lt;-</span> <span class="fl">1.5</span></span>
+<span><span class="va">N</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span></span>
+<span><span class="va">mu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="va">y</span><span class="op">[</span><span class="op">-</span><span class="va">N</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">N0</span> <span class="op">+</span> <span class="fl">1</span><span class="op">:</span><span class="op">(</span><span class="va">N</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="va">cTm1</span> <span class="op">&lt;-</span> <span class="va">c0</span> <span class="op">+</span> <span class="fl">0</span><span class="op">:</span><span class="op">(</span><span class="va">N</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span></span>
+<span><span class="va">CTm1</span> <span class="op">&lt;-</span> <span class="va">C0</span> <span class="op">+</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="va">y</span><span class="op">[</span><span class="op">-</span><span class="va">N</span><span class="op">]</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="op">(</span><span class="va">N0</span> <span class="op">+</span> <span class="fl">0</span><span class="op">:</span><span class="op">(</span><span class="va">N</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="va">mu</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span></span>
+<span><span class="va">sigma2</span> <span class="op">&lt;-</span> <span class="va">CTm1</span> <span class="op">*</span> <span class="op">(</span><span class="va">N0</span> <span class="op">+</span> <span class="fl">1</span><span class="op">:</span><span class="va">N</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="op">(</span><span class="va">N0</span> <span class="op">+</span> <span class="fl">0</span><span class="op">:</span><span class="op">(</span><span class="va">N</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="va">cTm1</span><span class="op">)</span></span>
+<span><span class="va">LPDS</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/StudTDist.html">dstudt</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">mu</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">sigma2</span><span class="op">)</span>, <span class="fl">2</span> <span class="op">*</span> <span class="va">cTm1</span>, log <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co"># Gaussian with the same mean and variance as the Student t predictive</span></span>
+<span><span class="va">pLPDS1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">dnorm</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">mu</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">sigma2</span> <span class="op">*</span> <span class="va">cTm1</span> <span class="op">/</span> <span class="op">(</span><span class="va">cTm1</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>, log <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co"># Gaussian plug-in: posterior mean of sigma^2 as the variance</span></span>
+<span><span class="va">pLPDS2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">dnorm</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">mu</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">CTm1</span> <span class="op">/</span> <span class="op">(</span><span class="va">cTm1</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>, log <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span><span class="co"># Gaussian plug-in: posterior mode of sigma^2 as the variance</span></span>
+<span><span class="va">pLPDS3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">dnorm</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">mu</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">CTm1</span> <span class="op">/</span> <span class="op">(</span><span class="va">cTm1</span> <span class="op">+</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>, log <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
+<span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
+<span>  predictive <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Student t"</span>, <span class="st">"Gaussian, same moments"</span>,</span>
+<span>                 <span class="st">"Gaussian plug-in (posterior mean of sigma^2)"</span>,</span>
+<span>                 <span class="st">"Gaussian plug-in (posterior mode of sigma^2)"</span><span class="op">)</span>,</span>
+<span>  LPDS <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">LPDS</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">pLPDS1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">pLPDS2</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">pLPDS3</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
+<span>  digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="left">predictive</th>
+<th align="right">LPDS</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Student t</td>
+<td align="right">-3458.848</td>
+</tr>
+<tr class="even">
+<td align="left">Gaussian, same moments</td>
+<td align="right">-3461.501</td>
+</tr>
+<tr class="odd">
+<td align="left">Gaussian plug-in (posterior mean of sigma^2)</td>
+<td align="right">-3461.753</td>
+</tr>
+<tr class="even">
+<td align="left">Gaussian plug-in (posterior mode of sigma^2)</td>
+<td align="right">-3463.796</td>
+</tr>
+</tbody>
+</table>
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">cumdiffs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="va">LPDS</span> <span class="op">-</span> <span class="va">pLPDS1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="va">LPDS</span> <span class="op">-</span> <span class="va">pLPDS2</span><span class="op">)</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/matplot.html" class="external-link">matplot</a></span><span class="op">(</span><span class="va">cumdiffs</span>, type <span class="op">=</span> <span class="st">"l"</span>, lty <span class="op">=</span> <span class="fl">1</span>, lwd <span class="op">=</span> <span class="fl">1.5</span>, col <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, xlab <span class="op">=</span> <span class="st">"Time"</span>,</span>
+<span>        ylab <span class="op">=</span> <span class="st">"Cumulative LPDS difference"</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fl">0</span>, lty <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topleft"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Student t - Gaussian, same moments"</span>,</span>
+<span>                    <span class="st">"Student t - Gaussian plug-in"</span><span class="op">)</span>,</span>
+<span>       col <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, lty <span class="op">=</span> <span class="fl">1</span>, lwd <span class="op">=</span> <span class="fl">1.5</span>, cex <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span></code></pre></div>
+<p><img src="Chapter12_files/figure-html/unnamed-chunk-39-1.png" class="r-plt" alt="" width="768"></p>
 </div>
 </div>
 </div>
@@ -1352,12 +1406,12 @@ rules<a class="anchor" aria-label="anchor" href="#section-12-4-comparative-model
 <h3 id="section-12-4-1-posterior-predictive-model-checking">Section 12.4.1: Posterior predictive model checking<a class="anchor" aria-label="anchor" href="#section-12-4-1-posterior-predictive-model-checking"></a>
 </h3>
 <div class="section level4">
-<h4 id="example-12-12-road-saftey-data-bayesian-model-criticism">Example 12.12: Road saftey data: Bayesian Model criticism<a class="anchor" aria-label="anchor" href="#example-12-12-road-saftey-data-bayesian-model-criticism"></a>
+<h4 id="example-12-12-road-safety-data-bayesian-model-criticism">Example 12.12: Road safety data: Bayesian Model criticism<a class="anchor" aria-label="anchor" href="#example-12-12-road-safety-data-bayesian-model-criticism"></a>
 </h4>
-<p>We use the senior data to show poserior predictive model checking. We
-first consider the overdispersion statistic
+<p>We use the senior data to show posterior predictive model checking.
+We first consider the overdispersion statistic
 <math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mrow><msub><mi>T</mi><mi>o</mi></msub><mo stretchy="false" form="prefix">(</mo><mi>𝐲</mi><mo stretchy="false" form="postfix">)</mo><mo>=</mo><mi>s</mi><msub><mn>12</mn><mi>y</mi></msub><mo>−</mo><mover><mi>y</mi><mo accent="true">‾</mo></mover></mrow><annotation encoding="application/x-tex">T_o(\mathbf{y})=s12_y-\bar{y}</annotation></semantics></math>.</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"accidents"</span>, package <span class="op">=</span> <span class="st">"BayesianLearningCode"</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="va">accidents</span><span class="op">[</span>, <span class="st">"seniors_accidents"</span><span class="op">]</span></span>
 <span><span class="va">N</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span></span>
@@ -1392,12 +1446,12 @@ first consider the overdispersion statistic
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/points.html" class="external-link">points</a></span><span class="op">(</span><span class="va">Tobs</span>, <span class="fl">0</span>, col<span class="op">=</span><span class="st">"red"</span>, cex<span class="op">=</span><span class="fl">1.2</span>,pch<span class="op">=</span><span class="fl">19</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fl">1.5</span>,<span class="fl">0.3</span>,labels<span class="op">=</span><span class="st">"observed"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/arrows.html" class="external-link">arrows</a></span><span class="op">(</span><span class="fl">1.48</span>,<span class="fl">0.28</span>,<span class="va">Tobs</span><span class="op">+</span><span class="fl">0.01</span>, <span class="fl">0.01</span>, length<span class="op">=</span><span class="fl">0.1</span><span class="op">)</span></span></code></pre></div>
-<p><img src="Chapter12_files/figure-html/unnamed-chunk-39-1.png" class="r-plt" alt="" width="768"></p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<p><img src="Chapter12_files/figure-html/unnamed-chunk-40-1.png" class="r-plt" alt="" width="768"></p>
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="op">(</span><span class="va">p</span><span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">Tyf</span><span class="op">&gt;</span> <span class="va">Tobs</span><span class="op">)</span><span class="op">/</span><span class="va">Nf</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 0.03732</span></span></code></pre></div>
 <p>Next we consider the excess zero statistics.</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Tobs</span><span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">y</span><span class="op">==</span><span class="fl">0</span><span class="op">)</span></span>
 <span></span>
 <span><span class="va">bp</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/graphics/barplot.html" class="external-link">barplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/table.html" class="external-link">table</a></span><span class="op">(</span><span class="va">Tyf</span><span class="op">)</span><span class="op">/</span><span class="va">Nf</span>, space<span class="op">=</span><span class="fl">0.7</span> ,ylim<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>,<span class="fl">0.4</span><span class="op">)</span>, xlab<span class="op">=</span><span class="st">"zeros"</span>,col<span class="op">=</span><span class="st">"blue"</span><span class="op">)</span></span>
@@ -1406,57 +1460,7 @@ first consider the overdispersion statistic
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fl">5</span>,<span class="fl">0.3</span>,labels<span class="op">=</span><span class="st">"observed"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/arrows.html" class="external-link">arrows</a></span><span class="op">(</span><span class="fl">4.98</span>,<span class="fl">0.28</span>,<span class="va">xcoord</span><span class="op">+</span><span class="fl">0.02</span>, <span class="fl">0.02</span>, length<span class="op">=</span><span class="fl">0.1</span> <span class="op">)</span></span></code></pre></div>
-<p><img src="Chapter12_files/figure-html/unnamed-chunk-40-1.png" class="r-plt" alt="" width="768">
-### Example 12.?: CHF exchange rate data: XXX</p>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">N0</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
-<span><span class="va">c0</span> <span class="op">&lt;-</span> <span class="fl">2.5</span></span>
-<span><span class="va">C0</span> <span class="op">&lt;-</span> <span class="fl">1.5</span></span>
-<span><span class="va">N</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span></span>
-<span><span class="va">mu</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="va">y</span><span class="op">[</span><span class="op">-</span><span class="va">N</span><span class="op">]</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="va">N0</span> <span class="op">+</span> <span class="fl">1</span><span class="op">:</span><span class="op">(</span><span class="va">N</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="va">cTm1</span> <span class="op">&lt;-</span> <span class="va">c0</span> <span class="op">+</span> <span class="fl">0</span><span class="op">:</span><span class="op">(</span><span class="va">N</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span></span>
-<span><span class="va">CTm1</span> <span class="op">&lt;-</span> <span class="va">C0</span> <span class="op">+</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="va">y</span><span class="op">[</span><span class="op">-</span><span class="va">N</span><span class="op">]</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="op">(</span><span class="va">N0</span> <span class="op">+</span> <span class="fl">0</span><span class="op">:</span><span class="op">(</span><span class="va">N</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="va">mu</span><span class="op">^</span><span class="fl">2</span><span class="op">)</span> <span class="op">/</span> <span class="fl">2</span></span>
-<span><span class="va">sigma2</span> <span class="op">&lt;-</span> <span class="va">CTm1</span> <span class="op">*</span> <span class="op">(</span><span class="va">N0</span> <span class="op">+</span> <span class="fl">1</span><span class="op">:</span><span class="va">N</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="op">(</span><span class="va">N0</span> <span class="op">+</span> <span class="fl">0</span><span class="op">:</span><span class="op">(</span><span class="va">N</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="va">cTm1</span><span class="op">)</span></span>
-<span><span class="va">LPDS</span> <span class="op">&lt;-</span> <span class="fu"><a href="../reference/StudTDist.html">dstudt</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">mu</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">sigma2</span><span class="op">)</span>, <span class="fl">2</span> <span class="op">*</span> <span class="va">cTm1</span>, log <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co"># Gaussian with the same mean and variance as the Student t predictive</span></span>
-<span><span class="va">pLPDS1</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">dnorm</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">mu</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">sigma2</span> <span class="op">*</span> <span class="va">cTm1</span> <span class="op">/</span> <span class="op">(</span><span class="va">cTm1</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>, log <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span><span class="co"># Gaussian plug-in: posterior mean of sigma^2 as the variance</span></span>
-<span><span class="va">pLPDS2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">dnorm</a></span><span class="op">(</span><span class="va">y</span>, <span class="va">mu</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">CTm1</span> <span class="op">/</span> <span class="op">(</span><span class="va">cTm1</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span>, log <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span></span>
-<span></span>
-<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/data.frame.html" class="external-link">data.frame</a></span><span class="op">(</span></span>
-<span>  predictive <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Student t"</span>, <span class="st">"Gaussian, same moments"</span>,</span>
-<span>                 <span class="st">"Gaussian plug-in (posterior mean of sigma^2)"</span><span class="op">)</span>,</span>
-<span>  LPDS <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">LPDS</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">pLPDS1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">pLPDS2</span><span class="op">)</span><span class="op">)</span><span class="op">)</span>,</span>
-<span>  digits <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span></code></pre></div>
-<table class="table">
-<thead><tr class="header">
-<th align="left">predictive</th>
-<th align="right">LPDS</th>
-</tr></thead>
-<tbody>
-<tr class="odd">
-<td align="left">Student t</td>
-<td align="right">-458.657</td>
-</tr>
-<tr class="even">
-<td align="left">Gaussian, same moments</td>
-<td align="right">-475.944</td>
-</tr>
-<tr class="odd">
-<td align="left">Gaussian plug-in (posterior mean of sigma^2)</td>
-<td align="right">-500.229</td>
-</tr>
-</tbody>
-</table>
-<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">cumdiffs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/cbind.html" class="external-link">cbind</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="va">LPDS</span> <span class="op">-</span> <span class="va">pLPDS1</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/cumsum.html" class="external-link">cumsum</a></span><span class="op">(</span><span class="va">LPDS</span> <span class="op">-</span> <span class="va">pLPDS2</span><span class="op">)</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/matplot.html" class="external-link">matplot</a></span><span class="op">(</span><span class="va">cumdiffs</span>, type <span class="op">=</span> <span class="st">"l"</span>, lty <span class="op">=</span> <span class="fl">1</span>, lwd <span class="op">=</span> <span class="fl">1.5</span>, col <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, xlab <span class="op">=</span> <span class="st">"Time"</span>,</span>
-<span>        ylab <span class="op">=</span> <span class="st">"Cumulative LPDS difference"</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fl">0</span>, lty <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
-<span><span class="fu"><a href="https://rdrr.io/r/graphics/legend.html" class="external-link">legend</a></span><span class="op">(</span><span class="st">"topleft"</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Student t - Gaussian, same moments"</span>,</span>
-<span>                    <span class="st">"Student t - Gaussian plug-in"</span><span class="op">)</span>,</span>
-<span>       col <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">2</span>, lty <span class="op">=</span> <span class="fl">1</span>, lwd <span class="op">=</span> <span class="fl">1.5</span>, cex <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span></code></pre></div>
-<p><img src="Chapter12_files/figure-html/unnamed-chunk-42-1.png" class="r-plt" alt="" width="768"></p>
+<p><img src="Chapter12_files/figure-html/unnamed-chunk-41-1.png" class="r-plt" alt="" width="768"></p>
 </div>
 </div>
 </div>
