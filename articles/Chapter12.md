@@ -1045,13 +1045,15 @@ knitr::kable(data.frame(
 
 ``` r
 
-cumdiffs <- cbind(cumsum(LPDS - pLPDS1), cumsum(LPDS - pLPDS2))
-matplot(cumdiffs, type = "l", lty = 1, lwd = 1.5, col = 1:2, xlab = "Time",
+cumdiffs <- cbind(cumsum(LPDS - pLPDS1), cumsum(LPDS - pLPDS2),
+                  cumsum(LPDS - pLPDS3))
+matplot(cumdiffs, type = "l", lty = 1, lwd = 1.5, col = 1:3, xlab = "Time",
         ylab = "Cumulative LPDS difference")
 abline(h = 0, lty = 3)
 legend("topleft", c("Student t - Gaussian, same moments",
-                    "Student t - Gaussian plug-in"),
-       col = 1:2, lty = 1, lwd = 1.5, cex = 0.8)
+                    "Gaussian plug-in (posterior mean of sigma^2)",
+                    "Gaussian plug-in (posterior mode of sigma^2)"),
+       col = 1:3, lty = 1, lwd = 1.5, cex = 0.8)
 ```
 
 ![](Chapter12_files/figure-html/unnamed-chunk-39-1.png)
