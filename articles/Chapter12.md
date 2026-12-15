@@ -2,7 +2,7 @@
 
 ``` r
 
-pdfplots <- FALSE # default: FALSE; set this to TRUE only if you like pdf figures
+pdfplots <-FALSE # default: FALSE; set this to TRUE only if you like pdf figures
 mcmcspeedup <- 10L # default: 1L; set this to something higher for fewer draws
 seed <- 42 # for reproducibility
 ```
@@ -1076,7 +1076,8 @@ N <- length(y)
 My <- mean(y)
 Vy <- var(y)
 
-To <-Vy-My
+(To <-Vy-My)
+#> [1] 1.032723
 
 T1 <- sqrt(N)*To/(sqrt(Vy*(1+Vy)))
 print(c(T1,1-pnorm(T1)))
@@ -1116,15 +1117,16 @@ Next we consider the excess zero statistics.
 ``` r
 
 Te <- sum(y==0)
-(p <- sum(Te.yf > Te)/Nf)
-#> [1] 0.27156
+(p <- sum(Te.yf >= Te)/Nf)
+#> [1] 0.64008
 
 tab.Teyf <- table(Te.yf)/Nf
 bp <- barplot(tab.Teyf, space=0.7 ,ylim=c(0,0.4), 
               xlab= expression(T[e]),col="blue")
+abline(h=0, col="grey")
 
 xcoord <- bp[as.numeric(names(tab.Teyf))==Te]
-points(xcoord , 0.01,  col="red", cex=1.5,pch=19)
+points(xcoord , 0.008,  col="red", cex=1.5,pch=19)
 text(5,0.3,labels="observed")
 arrows(4.98,0.28,xcoord+0.02, 0.025, length=0.1 )
 ```
@@ -1137,8 +1139,21 @@ arrows(4.98,0.28,xcoord+0.02, 0.025, length=0.1 )
 data("eyetracking", package = "BayesianLearningCode")
 y <- eyetracking[, "anomalies"]
 N <- length(y)
-My <- mean(y)
-Vy <- var(y)
+(My <- mean(y))
+#> [1] 3.524752
+(Vy <- var(y))
+#> [1] 35.89188
+
+# expected number of zeros
+N*exp(-My) 
+#> [1] 2.975369
+
+# probability to observe at least 46 zeros
+formatC((1-pbinom(22,N, exp(-My))), format = "e", digits = 3)
+#> [1] "2.154e-14"
+formatC((1-pbinom(45,N, exp(-My))), format = "e", digits = 3)
+#> [1] "0.000e+00"
+
 
 Tobs <-Vy-My
 
@@ -1180,13 +1195,40 @@ Te <- sum(y==0)
 #> [1] 0
 
 tab.Teyf <- table(Te.yf)/Nf
-plot(tab.Teyf, xlim=c(0,Te+4),xaxt="n", xlab= expression(T[e]),
+plot(tab.Teyf,type="h", xlim=c(0,Te+4), ylim=c(0, 0.25),xaxt="n", 
+     xlab= expression(T[e]),
      ylab="Relative Frequency")
 axis(1,at=seq(from=0, to=Te+4, by=5))
 
-points(Te, 0.01,  col="red", cex=1.5,pch=19)
+abline(h=0,col="grey")
+points(Te, 0.0,  col="red", cex=1.5,pch=19)
 text(30,0.1,labels="observed")
-arrows(30,0.09,Te-0.5, 0.015, length=0.1)
+arrows(30,0.09,Te-0.5, 0.0015, length=0.1)
 ```
 
-![](Chapter12_files/figure-html/unnamed-chunk-43-1.png)
+![](Chapter12_files/figure-html/unnamed-chunk-43-1.png) \### Example
+12.19: Eye tracking data: Prior predictive model checking
+
+For a prior predictive model check we compare data simulated from the
+prior to the observed data. We start with a Poisson model. The prior of
+course has to be proper and to illustrate prior predictive model
+checking we choose a Gamma distribution with parameters $`\alpha=3.5`$
+and $`\beta= 1`$, i.e. the mean of
+
+``` r
+
+np=8
+ysim<- matrix(NA, nrow=np, ncol=N)
+mu <- rgamma(np, shape=3.5, rate=1)
+
+par(mfrow = c(2, 4))
+set.seed(seed)
+for (i in 1:np){
+  ysim[i,]<- rpois(N, mu[i])
+  plot(jitter(y),jitter(ysim[i,]),pch=1, cex=0.5,
+       xlab=" observed data", ylab="simulated data",
+       main=paste("Data set ",i) )
+}
+```
+
+![](Chapter12_files/figure-html/unnamed-chunk-44-1.png)
