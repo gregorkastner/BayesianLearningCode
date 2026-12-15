@@ -20,7 +20,7 @@ knitr::opts_knit$set(global.par = TRUE)
 ```
 
 ```{r}
-pdfplots <- TRUE # default: FALSE; set this to TRUE only if you like pdf figures
+pdfplots <-FALSE # default: FALSE; set this to TRUE only if you like pdf figures
 mcmcspeedup <- 10L # default: 1L; set this to something higher for fewer draws
 seed <- 42 # for reproducibility
 ```
@@ -977,7 +977,7 @@ N <- length(y)
 My <- mean(y)
 Vy <- var(y)
 
-To <-Vy-My
+(To <-Vy-My)
 
 T1 <- sqrt(N)*To/(sqrt(Vy*(1+Vy)))
 print(c(T1,1-pnorm(T1)))
@@ -1037,8 +1037,16 @@ if (pdfplots) {
 data("eyetracking", package = "BayesianLearningCode")
 y <- eyetracking[, "anomalies"]
 N <- length(y)
-My <- mean(y)
-Vy <- var(y)
+(My <- mean(y))
+(Vy <- var(y))
+
+# expected number of zeros
+N*exp(-My) 
+
+# probability to observe at least 46 zeros
+formatC((1-pbinom(22,N, exp(-My))), format = "e", digits = 3)
+formatC((1-pbinom(45,N, exp(-My))), format = "e", digits = 3)
+
 
 Tobs <-Vy-My
 
@@ -1087,3 +1095,23 @@ points(Te, 0.0,  col="red", cex=1.5,pch=19)
 text(30,0.1,labels="observed")
 arrows(30,0.09,Te-0.5, 0.0015, length=0.1)
 ```
+### Example 12.19: Eye tracking  data: Prior predictive model checking
+
+For a prior predictive model check we compare data simulated from the prior to the observed data. We start with a Poisson model. The prior of course has to be proper and  to illustrate prior predictive model checking we choose a Gamma distribution with parameters $\alpha=3.5$ and $\beta= 1$, i.e. the mean of 
+```{r, echo = -c(1:2)}
+if (pdfplots) {
+  pdf("12-4_3.pdf", width = 10, height = 6)
+}
+
+np=8
+ysim<- matrix(NA, nrow=np, ncol=N)
+mu <- rgamma(np, shape=3.5, rate=1)
+
+par(mfrow = c(2, 4))
+set.seed(seed)
+for (i in 1:np){
+  ysim[i,]<- rpois(N, mu[i])
+  plot(jitter(y),jitter(ysim[i,]),pch=1, cex=0.5,
+       xlab=" observed data", ylab="simulated data",
+       main=paste("Data set ",i) )
+}
