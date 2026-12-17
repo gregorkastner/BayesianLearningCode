@@ -1091,7 +1091,6 @@ b0 <- 0
 
 aN <- sum(y) +a0
 bN <- length(y)+b0
-mu <- aN / bN
 
 Nf <- 50000
 set.seed(5)
@@ -1149,25 +1148,27 @@ N <- length(y)
 N*exp(-My) 
 #> [1] 2.975369
 
-# probability to observe at least 46 zeros
-formatC((1-pbinom(22,N, exp(-My))), format = "e", digits = 3)
-#> [1] "2.154e-14"
-formatC((1-pbinom(45,N, exp(-My))), format = "e", digits = 3)
-#> [1] "0.000e+00"
-
+# probability to observe at least the observed number of zeros
+Te <- sum(y == 0)
+formatC(pbinom(Te - 1L, N, exp(-My), lower.tail = FALSE),
+        format = "e", digits = 3)
+#> [1] "1.037e-42"
 
 Tobs <-Vy-My
 
-T1 <- sqrt(N)*Tobs/(sqrt(Vy*(1+Vy)))
-print(c(T1,1-pnorm(T1)))
-#> [1] 8.939256 0.000000
+T1 <- sqrt(N) * Tobs / (sqrt(2) * My)  # mu estimated by the sample mean
+T2 <- sqrt(N) * Tobs / (sqrt(2) * Vy)  # mu estimated by the sample variance
+(rbind(mean = c(T = T1, p = pnorm(T1, lower.tail = FALSE)),
+       variance = c(T = T2, p = pnorm(T2, lower.tail = FALSE))))
+#>                  T            p
+#> mean     65.256119 0.000000e+00
+#> variance  6.408459 7.349867e-11
 
 a0 <- 1
 b0 <- 0
 
 aN <- sum(y) +a0
 bN <- length(y)+b0
-mu <- aN / bN
 
 Nf <- 50000
 set.seed(5)
