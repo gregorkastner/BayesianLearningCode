@@ -243,7 +243,8 @@ PIP
 
 ## Section 11.2.3: Benchmark priors for comparing regression models
 
-We start by defining a function for the log marginal likelihood.
+We start by defining a function for the log marginal likelihood. Note that it
+relies on $X$ being centered.
 
 ```{r}
 logmarlik_g <- function(y, X, gamma, g = length(y)) {
@@ -454,8 +455,6 @@ varselreg_ghier <- function(y, X,
     lmarlik1 <- logmarlik_g(y, X, gamma, g)
 
     Oj <- exp(lmarlik1 - lmarlik0) * prior.odds
-
-    # Compute acceptance probability and decide on acceptance
     gamma[j] <- -log(runif(1)) <= log(1 + Oj)
    
     if (m > burnin) {
@@ -547,6 +546,7 @@ selection.
 
 ```{r}
 estimates_gprior <- function(y, X, gammas_unique, n_gamma) {
+  # assumes that the null model (no covariates) was not visited
   N <- length(y)
   p <- ncol(X)
 
