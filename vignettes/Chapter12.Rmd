@@ -993,7 +993,9 @@ mu <- aN / bN
 
 Nf <- 50000
 set.seed(5)
-yfs <- matrix(rnbinom(N*Nf, size = aN, mu = mu), ncol = Nf)
+
+lam <- rgamma(Nf, aN, bN)
+yfs <- matrix(rpois(N * Nf, rep(lam, each = N)), ncol = Nf)
 
 par(mfrow = c(1, 1))
 To.yf <- apply(yfs,2,var)- colMeans(yfs)
@@ -1061,7 +1063,9 @@ mu <- aN / bN
 
 Nf <- 50000
 set.seed(5)
-yfs <- matrix(rnbinom(N*Nf, size = aN, mu = mu), ncol = Nf)
+
+lam <- rgamma(Nf, aN, bN)
+yfs <- matrix(rpois(N * Nf, rep(lam, each = N)), ncol = Nf)
 
 par(mfrow = c(1, 1))
 Tyf <- apply(yfs,2,var)- colMeans(yfs)
