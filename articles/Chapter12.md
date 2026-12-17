@@ -1095,12 +1095,14 @@ mu <- aN / bN
 
 Nf <- 50000
 set.seed(5)
-yfs <- matrix(rnbinom(N*Nf, size = aN, mu = mu), ncol = Nf)
+
+lam <- rgamma(Nf, aN, bN)
+yfs <- matrix(rpois(N * Nf, rep(lam, each = N)), ncol = Nf)
 
 par(mfrow = c(1, 1))
 To.yf <- apply(yfs,2,var)- colMeans(yfs)
 (p <- sum(To.yf> To)/Nf)
-#> [1] 0.03732
+#> [1] 0.03318
 
 plot(density(To.yf), xlab= expression(T[o]), ylab="",main="" )
 points(To, 0, col="red", cex=1.2,pch=19)
@@ -1117,7 +1119,7 @@ Next we consider the excess zero statistics.
 
 Te <- sum(y==0)
 (p <- sum(Te.yf >= Te)/Nf)
-#> [1] 0.64008
+#> [1] 0.63696
 
 tab.Teyf <- table(Te.yf)/Nf
 bp <- barplot(tab.Teyf, space=0.7 ,ylim=c(0,0.4), 
@@ -1169,7 +1171,9 @@ mu <- aN / bN
 
 Nf <- 50000
 set.seed(5)
-yfs <- matrix(rnbinom(N*Nf, size = aN, mu = mu), ncol = Nf)
+
+lam <- rgamma(Nf, aN, bN)
+yfs <- matrix(rpois(N * Nf, rep(lam, each = N)), ncol = Nf)
 
 par(mfrow = c(1, 1))
 Tyf <- apply(yfs,2,var)- colMeans(yfs)
