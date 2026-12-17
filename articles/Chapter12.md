@@ -1078,13 +1078,13 @@ Vy <- var(y)
 (To <-Vy-My)
 #> [1] 1.032723
 
-T1 <- sqrt(N)*To/(sqrt(Vy*(1+Vy)))
-print(c(T1,1-pnorm(T1)))
-#> [1] 2.11550199 0.01719359
-
-T2 <- sqrt(N)*To/(sqrt(My*(1+My)))
-print(c(T2,1-pnorm(T2)))
-#> [1] 2.498127491 0.006242564
+T1 <- sqrt(N) * To / (sqrt(2) * My)  # mu estimated by the sample mean
+T2 <- sqrt(N) * To / (sqrt(2) * Vy)  # mu estimated by the sample variance
+(rbind(mean = c(T = T1, p = pnorm(T1, lower.tail = FALSE)),
+       variance = c(T = T2, p = pnorm(T2, lower.tail = FALSE))))
+#>                 T          p
+#> mean     1.927347 0.02696819
+#> variance 1.610540 0.05364006
 
 a0 <- 1
 b0 <- 0
@@ -1099,7 +1099,6 @@ set.seed(5)
 lam <- rgamma(Nf, aN, bN)
 yfs <- matrix(rpois(N * Nf, rep(lam, each = N)), ncol = Nf)
 
-par(mfrow = c(1, 1))
 To.yf <- apply(yfs,2,var)- colMeans(yfs)
 (p <- sum(To.yf> To)/Nf)
 #> [1] 0.03318
@@ -1117,6 +1116,7 @@ Next we consider the excess zero statistics.
 
 ``` r
 
+Te.yf <- colSums(yfs==0)
 Te <- sum(y==0)
 (p <- sum(Te.yf >= Te)/Nf)
 #> [1] 0.63696
@@ -1175,7 +1175,6 @@ set.seed(5)
 lam <- rgamma(Nf, aN, bN)
 yfs <- matrix(rpois(N * Nf, rep(lam, each = N)), ncol = Nf)
 
-par(mfrow = c(1, 1))
 Tyf <- apply(yfs,2,var)- colMeans(yfs)
 (p <- sum(Tyf> Tobs)/Nf)
 #> [1] 0
@@ -1193,6 +1192,7 @@ excess zero statistics.
 
 ``` r
 
+Te.yf <- colSums(yfs==0)
 Te <- sum(y==0)
 (p <- sum(Te.yf > Te)/Nf)
 #> [1] 0
