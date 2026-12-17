@@ -965,11 +965,12 @@ legend("topleft", c("Student t - Gaussian, same moments",
 
 We use  the senior data to show posterior predictive model checking. We first 
 consider the overdispersion statistic $T_o(\mathbf{y})=s^2_y-\bar{y}$.
+
 ```{r, echo = -c(1:2)}
 if (pdfplots) {
   pdf("12-4_1a.pdf", width = 5, height = 4)
 }
-
+par(mfrow = c(1, 1))
 data("accidents", package = "BayesianLearningCode")
 y <- accidents[, "seniors_accidents"]
 N <- length(y)
@@ -997,7 +998,6 @@ set.seed(5)
 lam <- rgamma(Nf, aN, bN)
 yfs <- matrix(rpois(N * Nf, rep(lam, each = N)), ncol = Nf)
 
-par(mfrow = c(1, 1))
 To.yf <- apply(yfs,2,var)- colMeans(yfs)
 (p <- sum(To.yf> To)/Nf)
 
@@ -1014,6 +1014,7 @@ Next we consider the excess zero statistics.
 if (pdfplots) {
   pdf("12-4_1b.pdf", width = 5, height = 4)
 }
+par(mfrow = c(1, 1))
 Te.yf <- colSums(yfs==0)
 Te <- sum(y==0)
 (p <- sum(Te.yf >= Te)/Nf)
@@ -1034,7 +1035,7 @@ arrows(4.98,0.28,xcoord+0.02, 0.025, length=0.1 )
 if (pdfplots) {
   pdf("12-4_2a.pdf", width = 5, height = 4)
 }
-
+par(mfrow = c(1, 1))
 data("eyetracking", package = "BayesianLearningCode")
 y <- eyetracking[, "anomalies"]
 N <- length(y)
@@ -1067,7 +1068,6 @@ set.seed(5)
 lam <- rgamma(Nf, aN, bN)
 yfs <- matrix(rpois(N * Nf, rep(lam, each = N)), ncol = Nf)
 
-par(mfrow = c(1, 1))
 Tyf <- apply(yfs,2,var)- colMeans(yfs)
 (p <- sum(Tyf> Tobs)/Nf)
 
@@ -1083,6 +1083,7 @@ and for the  excess zero statistics.
 if (pdfplots) {
   pdf("12-4_2b.pdf", width = 5, height = 4)
 }
+par(mfrow = c(1, 1))
 Te.yf <- colSums(yfs==0)
 Te <- sum(y==0)
 (p <- sum(Te.yf > Te)/Nf)
@@ -1100,12 +1101,13 @@ arrows(30,0.09,Te-0.5, 0.0015, length=0.1)
 ```
 ### Example 12.19: Eye tracking  data: Prior predictive model checking
 
-For a prior predictive model check we compare data simulated from the prior to the observed data. We start with a Poisson model. The prior of course has to be proper and  to illustrate prior predictive model checking we choose a Gamma distribution with parameters $\alpha=3.5$ and $\beta= 1$, i.e. the mean of 
+For a prior predictive model check we compare data simulated from the prior to the observed data. We start with a Poisson model. The prior of course has to be proper and  to illustrate prior predictive model checking we choose a Gamma distribution with parameters $\alpha=3.5$ and $\beta= 1$, i.e. the mean of
+
 ```{r, echo = -c(1:2)}
 if (pdfplots) {
   pdf("12-4_3.pdf", width = 10, height = 6)
 }
-
+par(mfrow = c(1, 1))
 np=8
 ysim<- matrix(NA, nrow=np, ncol=N)
 mu <- rgamma(np, shape=3.5, rate=1)
