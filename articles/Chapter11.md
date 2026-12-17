@@ -46,7 +46,8 @@ logmarlik_reg <- function(y, X, a0, A0, B0, c0, C0, gammas) {
 
     CN <- C0 + SSE / 2
     lmarlik[i] <- const - cN * log(CN) +
-      0.5 * (log(det(BNv)) + log(det(B0v.inv)))
+      0.5 * (determinant(BNv, logarithm = TRUE)$modulus +
+               determinant(B0v.inv, logarithm = TRUE)$modulus)
   }
   return(lmarlik)
 }
@@ -287,7 +288,8 @@ PIP
 
 ### Section 11.2.3: Benchmark priors for comparing regression models
 
-We start by defining a function for the log marginal likelihood.
+We start by defining a function for the log marginal likelihood. Note
+that it relies on $`X`$ being centered.
 
 ``` r
 
@@ -535,8 +537,6 @@ varselreg_ghier <- function(y, X,
     lmarlik1 <- logmarlik_g(y, X, gamma, g)
 
     Oj <- exp(lmarlik1 - lmarlik0) * prior.odds
-
-    # Compute acceptance probability and decide on acceptance
     gamma[j] <- -log(runif(1)) <= log(1 + Oj)
    
     if (m > burnin) {
@@ -661,6 +661,7 @@ selection.
 ``` r
 
 estimates_gprior <- function(y, X, gammas_unique, n_gamma) {
+  # assumes that the null model (no covariates) was not visited
   N <- length(y)
   p <- ncol(X)
 
@@ -780,13 +781,25 @@ knitr::kable(round(cbind(lM0, lMF_uncorr, lMF), 2))
 |--------:|-----------:|-------:|
 | -418.03 |    -112.58 | -357.9 |
 
+For convenience, we write a small function which converts log marginal
+likelihoods to posterior model probabilities.
+
+``` r
+
+logML2post <- function(logML, prior = rep(1, length(logML))) {
+  logpost_unnorm <- logML + log(prior)
+  post_unnorm <- exp(logpost_unnorm - max(logpost_unnorm))
+  post_unnorm / sum(post_unnorm)
+}
+```
+
 We then compute the posterior model probabilities under the assumption
 that both models have equal prior probabilities (which hence can be
 omitted). We find a clear preference for the transformed model.
 
 ``` r
 
-model_probs <- exp(c(lM0, lMF)) / (exp(lM0)+exp(lMF))
+model_probs <- logML2post(c(lM0, lMF))
 names(model_probs) <- c("P(M0)", "P(MF)")
 print(round(model_probs, 2))
 #> P(M0) P(MF) 
@@ -854,7 +867,8 @@ varsel_probit <- function(y, X, a0 = 0, A0 = 100, B0 = 1,
       b0_prop - t(bN_prop) %*% BN_prop.inv %*% bN_prop)
  
     lmarlik_prop <- (- N / 2) * log(2*pi) - SSE_prop/2 +
-      0.5 * (log(det(B0_prop.inv)) - log(det(BN_prop.inv)))
+      0.5 * (determinant(B0_prop.inv, logarithm = TRUE)$modulus -
+               determinant(BN_prop.inv, logarithm = TRUE)$modulus)
    
     bN_old <- solve(BN_old.inv, crossprod(X_gamma_old, z) +
       B0_old.inv %*% b0_old)
@@ -862,7 +876,8 @@ varsel_probit <- function(y, X, a0 = 0, A0 = 100, B0 = 1,
       t(bN_old) %*% BN_old.inv %*% bN_old)
  
     lmarlik_old <- (- N / 2) * log(2*pi) - SSE_old/2 +
-      0.5 * (log(det(B0_old.inv)) - log(det(BN_old.inv)))
+      0.5 * (determinant(B0_old.inv, logarithm = TRUE)$modulus -
+               determinant(BN_old.inv, logarithm = TRUE)$modulus)
 
     # Compute acceptance probability and decide on acceptance
     log_acc <- lmarlik_prop - lmarlik_old
@@ -964,7 +979,7 @@ barplot(colMeans(res$gamma_post), col = "blue", names.arg = 1:p,
         xlab = "Covariate", ylab = "PIP")
 ```
 
-![](Chapter11_files/figure-html/unnamed-chunk-33-1.png)
+![](Chapter11_files/figure-html/unnamed-chunk-34-1.png)
 
 ## Section 11.4: Model selection problems in time series analysis
 
@@ -1112,7 +1127,7 @@ for (i in 2:5) {
 }
 ```
 
-![](Chapter11_files/figure-html/unnamed-chunk-38-1.png)
+![](Chapter11_files/figure-html/unnamed-chunk-39-1.png)
 
 #### Example 11.13: US GDP data: Quantitative model-order selection
 
@@ -1230,18 +1245,6 @@ round(pairwiselogML, 2)
 
 #### Example 11.14: US GDP data: Choosing the model order via marginal likelihoods
 
-For convenience, we write a small function which converts log marginal
-likelihoods to posterior model probabilities.
-
-``` r
-
-logML2post <- function(logML, prior = rep(1, length(logML))) {
-  logpost_unnorm <- logML + log(prior)
-  post_unnorm <- exp(logpost_unnorm - max(logpost_unnorm))
-  post_unnorm / sum(post_unnorm)
-}
-```
-
 To compute model probabilities, we use the uniform and the penalty
 prior.
 
@@ -1355,6 +1358,7 @@ book).
 
 ``` r
 
+data("inflation", package = "BayesianLearningCode")
 ardat <- arret <- list()
 for (p in 1:4) {
   y <- tail(inflation, -p)

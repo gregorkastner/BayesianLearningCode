@@ -130,7 +130,8 @@ defined by indicator vectors.</p>
 <span></span>
 <span>    <span class="va">CN</span> <span class="op">&lt;-</span> <span class="va">C0</span> <span class="op">+</span> <span class="va">SSE</span> <span class="op">/</span> <span class="fl">2</span></span>
 <span>    <span class="va">lmarlik</span><span class="op">[</span><span class="va">i</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="va">const</span> <span class="op">-</span> <span class="va">cN</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">CN</span><span class="op">)</span> <span class="op">+</span></span>
-<span>      <span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/det.html" class="external-link">det</a></span><span class="op">(</span><span class="va">BNv</span><span class="op">)</span><span class="op">)</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/det.html" class="external-link">det</a></span><span class="op">(</span><span class="va">B0v.inv</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>      <span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/det.html" class="external-link">determinant</a></span><span class="op">(</span><span class="va">BNv</span>, logarithm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">modulus</span> <span class="op">+</span></span>
+<span>               <span class="fu"><a href="https://rdrr.io/r/base/det.html" class="external-link">determinant</a></span><span class="op">(</span><span class="va">B0v.inv</span>, logarithm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">modulus</span><span class="op">)</span></span>
 <span>  <span class="op">}</span></span>
 <span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="va">lmarlik</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
@@ -563,7 +564,10 @@ known<a class="anchor" aria-label="anchor" href="#example-11-5-marginal-likeliho
 <h3 id="section-11-2-3-benchmark-priors-for-comparing-regression-models">Section 11.2.3: Benchmark priors for comparing regression
 models<a class="anchor" aria-label="anchor" href="#section-11-2-3-benchmark-priors-for-comparing-regression-models"></a>
 </h3>
-<p>We start by defining a function for the log marginal likelihood.</p>
+<p>We start by defining a function for the log marginal likelihood. Note
+that it relies on
+<math display="inline" xmlns="http://www.w3.org/1998/Math/MathML"><semantics><mi>X</mi><annotation encoding="application/x-tex">X</annotation></semantics></math>
+being centered.</p>
 <div class="sourceCode" id="cb13"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">logmarlik_g</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">y</span>, <span class="va">X</span>, <span class="va">gamma</span>, <span class="va">g</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">N</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span></span>
@@ -914,8 +918,6 @@ prior on the model space.</p>
 <span>    <span class="va">lmarlik1</span> <span class="op">&lt;-</span> <span class="fu">logmarlik_g</span><span class="op">(</span><span class="va">y</span>, <span class="va">X</span>, <span class="va">gamma</span>, <span class="va">g</span><span class="op">)</span></span>
 <span></span>
 <span>    <span class="va">Oj</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lmarlik1</span> <span class="op">-</span> <span class="va">lmarlik0</span><span class="op">)</span> <span class="op">*</span> <span class="va">prior.odds</span></span>
-<span></span>
-<span>    <span class="co"># Compute acceptance probability and decide on acceptance</span></span>
 <span>    <span class="va">gamma</span><span class="op">[</span><span class="va">j</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/stats/Uniform.html" class="external-link">runif</a></span><span class="op">(</span><span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">&lt;=</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">1</span> <span class="op">+</span> <span class="va">Oj</span><span class="op">)</span></span>
 <span>   </span>
 <span>    <span class="kw">if</span> <span class="op">(</span><span class="va">m</span> <span class="op">&gt;</span> <span class="va">burnin</span><span class="op">)</span> <span class="op">{</span></span>
@@ -1304,6 +1306,7 @@ we could include this step in the function that performs variable
 selection.</p>
 <div class="sourceCode" id="cb28"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">estimates_gprior</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">y</span>, <span class="va">X</span>, <span class="va">gammas_unique</span>, <span class="va">n_gamma</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="co"># assumes that the null model (no covariates) was not visited</span></span>
 <span>  <span class="va">N</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span></span>
 <span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">ncol</a></span><span class="op">(</span><span class="va">X</span><span class="op">)</span></span>
 <span></span>
@@ -1526,12 +1529,20 @@ factor.</p>
 <td align="right">-357.9</td>
 </tr></tbody>
 </table>
+<p>For convenience, we write a small function which converts log
+marginal likelihoods to posterior model probabilities.</p>
+<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">logML2post</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">logML</span>, <span class="va">prior</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">logML</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
+<span>  <span class="va">logpost_unnorm</span> <span class="op">&lt;-</span> <span class="va">logML</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">prior</span><span class="op">)</span></span>
+<span>  <span class="va">post_unnorm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">logpost_unnorm</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">logpost_unnorm</span><span class="op">)</span><span class="op">)</span></span>
+<span>  <span class="va">post_unnorm</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">post_unnorm</span><span class="op">)</span></span>
+<span><span class="op">}</span></span></code></pre></div>
 <p>We then compute the posterior model probabilities under the
 assumption that both models have equal prior probabilities (which hence
 can be omitted). We find a clear preference for the transformed
 model.</p>
-<div class="sourceCode" id="cb32"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">model_probs</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">lM0</span>, <span class="va">lMF</span><span class="op">)</span><span class="op">)</span> <span class="op">/</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lM0</span><span class="op">)</span><span class="op">+</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">lMF</span><span class="op">)</span><span class="op">)</span></span>
+<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<code class="sourceCode R"><span><span class="va">model_probs</span> <span class="op">&lt;-</span> <span class="fu">logML2post</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="va">lM0</span>, <span class="va">lMF</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">model_probs</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"P(M0)"</span>, <span class="st">"P(MF)"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/print.html" class="external-link">print</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">model_probs</span>, <span class="fl">2</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="co">#&gt; P(M0) P(MF) </span></span>
@@ -1545,7 +1556,7 @@ model.</p>
 <h4 id="example-11-11-labor-market-data-bayesian-variable-selection">Example 11.11: Labor market data: Bayesian variable selection<a class="anchor" aria-label="anchor" href="#example-11-11-labor-market-data-bayesian-variable-selection"></a>
 </h4>
 <p>We implement variable selection in a probit model.</p>
-<div class="sourceCode" id="cb33"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">varsel_probit</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">y</span>, <span class="va">X</span>, <span class="va">a0</span> <span class="op">=</span> <span class="fl">0</span>, <span class="va">A0</span> <span class="op">=</span> <span class="fl">100</span>, <span class="va">B0</span> <span class="op">=</span> <span class="fl">1</span>,</span>
 <span>                          <span class="va">burnin</span> <span class="op">=</span> <span class="fl">1000L</span>, <span class="va">M</span> <span class="op">=</span> <span class="fl">20000L</span> <span class="op">/</span> <span class="va">mcmcspeedup</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="co"># Define quantities for the Gibbs sampler</span></span>
@@ -1599,7 +1610,8 @@ model.</p>
 <span>      <span class="va">b0_prop</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">bN_prop</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="va">BN_prop.inv</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="va">bN_prop</span><span class="op">)</span></span>
 <span> </span>
 <span>    <span class="va">lmarlik_prop</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="op">-</span> <span class="va">N</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">*</span><span class="va">pi</span><span class="op">)</span> <span class="op">-</span> <span class="va">SSE_prop</span><span class="op">/</span><span class="fl">2</span> <span class="op">+</span></span>
-<span>      <span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/det.html" class="external-link">det</a></span><span class="op">(</span><span class="va">B0_prop.inv</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/det.html" class="external-link">det</a></span><span class="op">(</span><span class="va">BN_prop.inv</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>      <span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/det.html" class="external-link">determinant</a></span><span class="op">(</span><span class="va">B0_prop.inv</span>, logarithm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">modulus</span> <span class="op">-</span></span>
+<span>               <span class="fu"><a href="https://rdrr.io/r/base/det.html" class="external-link">determinant</a></span><span class="op">(</span><span class="va">BN_prop.inv</span>, logarithm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">modulus</span><span class="op">)</span></span>
 <span>   </span>
 <span>    <span class="va">bN_old</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/solve.html" class="external-link">solve</a></span><span class="op">(</span><span class="va">BN_old.inv</span>, <span class="fu"><a href="https://rdrr.io/r/base/crossprod.html" class="external-link">crossprod</a></span><span class="op">(</span><span class="va">X_gamma_old</span>, <span class="va">z</span><span class="op">)</span> <span class="op">+</span></span>
 <span>      <span class="va">B0_old.inv</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="va">b0_old</span><span class="op">)</span></span>
@@ -1607,7 +1619,8 @@ model.</p>
 <span>      <span class="fu"><a href="https://rdrr.io/r/base/t.html" class="external-link">t</a></span><span class="op">(</span><span class="va">bN_old</span><span class="op">)</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="va">BN_old.inv</span> <span class="op"><a href="https://rdrr.io/r/base/matmult.html" class="external-link">%*%</a></span> <span class="va">bN_old</span><span class="op">)</span></span>
 <span> </span>
 <span>    <span class="va">lmarlik_old</span> <span class="op">&lt;-</span> <span class="op">(</span><span class="op">-</span> <span class="va">N</span> <span class="op">/</span> <span class="fl">2</span><span class="op">)</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fl">2</span><span class="op">*</span><span class="va">pi</span><span class="op">)</span> <span class="op">-</span> <span class="va">SSE_old</span><span class="op">/</span><span class="fl">2</span> <span class="op">+</span></span>
-<span>      <span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/det.html" class="external-link">det</a></span><span class="op">(</span><span class="va">B0_old.inv</span><span class="op">)</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/det.html" class="external-link">det</a></span><span class="op">(</span><span class="va">BN_old.inv</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
+<span>      <span class="fl">0.5</span> <span class="op">*</span> <span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/det.html" class="external-link">determinant</a></span><span class="op">(</span><span class="va">B0_old.inv</span>, logarithm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">modulus</span> <span class="op">-</span></span>
+<span>               <span class="fu"><a href="https://rdrr.io/r/base/det.html" class="external-link">determinant</a></span><span class="op">(</span><span class="va">BN_old.inv</span>, logarithm <span class="op">=</span> <span class="cn">TRUE</span><span class="op">)</span><span class="op">$</span><span class="va">modulus</span><span class="op">)</span></span>
 <span></span>
 <span>    <span class="co"># Compute acceptance probability and decide on acceptance</span></span>
 <span>    <span class="va">log_acc</span> <span class="op">&lt;-</span> <span class="va">lmarlik_prop</span> <span class="op">-</span> <span class="va">lmarlik_old</span></span>
@@ -1645,7 +1658,7 @@ model.</p>
 <span>  <span class="kw"><a href="https://rdrr.io/r/base/function.html" class="external-link">return</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span>gamma_post <span class="op">=</span> <span class="va">gamma_post</span>, acc <span class="op">=</span> <span class="va">acc</span>, beta_post <span class="op">=</span> <span class="va">beta_post</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <p>We define the data and perform Bayesian variable selection.</p>
-<div class="sourceCode" id="cb34"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"labor"</span>, package <span class="op">=</span> <span class="st">"BayesianLearningCode"</span><span class="op">)</span></span>
 <span><span class="va">y</span> <span class="op">&lt;-</span> <span class="va">labor</span><span class="op">$</span><span class="va">income_1998</span> <span class="op">==</span> <span class="st">"zero"</span></span>
 <span><span class="va">N</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">y</span><span class="op">)</span>  </span>
@@ -1665,7 +1678,7 @@ model.</p>
 <span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu">varsel_probit</span><span class="op">(</span><span class="va">y</span>, <span class="va">X</span>, M <span class="op">=</span> <span class="va">M</span><span class="op">)</span> </span></code></pre></div>
 <p>We compute the average model complexity, the number of models visited
 during MCMC and the model visited most frequently.</p>
-<div class="sourceCode" id="cb35"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">k_gamma</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">rowSums</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">gamma_post</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">k_gamma</span><span class="op">)</span></span>
 <span><span class="co">#&gt; [1] 4.2305</span></span>
@@ -1769,13 +1782,13 @@ during MCMC and the model visited most frequently.</p>
 <p>From the barplot of the PIPs we see that the irrelevant covariates
 have a PIP close to zero whereas the other covariates are included with
 a very high probability.</p>
-<div class="sourceCode" id="cb36"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">gamma_post</span><span class="op">)</span></span>
 <span><span class="co">#&gt;  female   age18 wcollar unemp97  irrel1  irrel2  irrel3  irrel4  irrel5 </span></span>
 <span><span class="co">#&gt;  1.0000  1.0000  0.9190  1.0000  0.0530  0.0165  0.0320  0.1790  0.0310</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/barplot.html" class="external-link">barplot</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colMeans</a></span><span class="op">(</span><span class="va">res</span><span class="op">$</span><span class="va">gamma_post</span><span class="op">)</span>, col <span class="op">=</span> <span class="st">"blue"</span>, names.arg <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="va">p</span>, </span>
 <span>        xlab <span class="op">=</span> <span class="st">"Covariate"</span>, ylab <span class="op">=</span> <span class="st">"PIP"</span><span class="op">)</span></span></code></pre></div>
-<p><img src="Chapter11_files/figure-html/unnamed-chunk-33-1.png" class="r-plt" alt="" width="768"></p>
+<p><img src="Chapter11_files/figure-html/unnamed-chunk-34-1.png" class="r-plt" alt="" width="768"></p>
 </div>
 </div>
 </div>
@@ -1787,7 +1800,7 @@ a very high probability.</p>
 </h3>
 <p>Akin to Chapter 7, we load the US GDP data, restrict our analysis to
 the time before the COVID outbreak, and compute log returns.</p>
-<div class="sourceCode" id="cb37"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"gdp"</span>, package <span class="op">=</span> <span class="st">"BayesianLearningCode"</span><span class="op">)</span></span>
 <span><span class="va">dat</span> <span class="op">&lt;-</span> <span class="va">gdp</span><span class="op">[</span><span class="fl">1</span><span class="op">:</span><span class="fu"><a href="https://rdrr.io/r/base/which.html" class="external-link">which</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">gdp</span><span class="op">)</span> <span class="op">==</span> <span class="st">"2019-10-01"</span><span class="op">)</span><span class="op">]</span></span>
 <span><span class="va">logret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">dat</span><span class="op">[</span><span class="op">-</span><span class="fl">1</span><span class="op">]</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">dat</span><span class="op">[</span><span class="op">-</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span><span class="op">]</span><span class="op">)</span></span>
@@ -1797,7 +1810,7 @@ the time before the COVID outbreak, and compute log returns.</p>
 the tools developed in Chapter 6. In addition, we store the parameters
 of the conditional posteriors to compute Savage-Dickey density ratios
 and marginal likelihoods at a later stage.</p>
-<div class="sourceCode" id="cb38"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="st"><a href="https://gregorkastner.github.io/BayesianLearningCode/">"BayesianLearningCode"</a></span><span class="op">)</span></span>
 <span><span class="kw"><a href="https://rdrr.io/r/base/library.html" class="external-link">library</a></span><span class="op">(</span><span class="st"><a href="https://codeberg.org/thothorn/mvtnorm" class="external-link">"mvtnorm"</a></span><span class="op">)</span></span>
 <span></span>
@@ -1862,7 +1875,7 @@ and marginal likelihoods at a later stage.</p>
 <p>We also need a function to create the AR-specific design matrix (also
 re-used from Chapter 7, now with the added option to condition on more
 initial data than the bare minimum).</p>
-<div class="sourceCode" id="cb39"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">ARdesignmatrix</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">dat</span>, <span class="va">p</span> <span class="op">=</span> <span class="fl">1</span>, <span class="va">conditioninglength</span> <span class="op">=</span> <span class="va">p</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">d</span> <span class="op">&lt;-</span> <span class="va">p</span> <span class="op">+</span> <span class="fl">1</span></span>
 <span>  <span class="va">N</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">dat</span><span class="op">)</span> <span class="op">-</span> <span class="va">p</span></span>
@@ -1880,7 +1893,7 @@ initial data than the bare minimum).</p>
 </h4>
 <p>We obtain draws and parameters for five AR models under the
 semi-conjugate prior.</p>
-<div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="va">seed</span><span class="op">)</span></span>
 <span><span class="va">b0</span> <span class="op">&lt;-</span> <span class="fl">0</span></span>
 <span><span class="va">B0</span> <span class="op">&lt;-</span> <span class="fl">1</span></span>
@@ -1894,7 +1907,7 @@ semi-conjugate prior.</p>
 <p>Now we plot the draws for the leading coefficient, i.e., the
 coefficient corresponding to the highest lag in each of the models,
 along with the marginal prior.</p>
-<div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">mymin</span> <span class="op">&lt;-</span> <span class="op">-</span><span class="fl">.75</span></span>
 <span><span class="va">mymax</span> <span class="op">&lt;-</span> <span class="fl">.75</span></span>
 <span><span class="va">mybreaks</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq</a></span><span class="op">(</span><span class="va">mymin</span>, <span class="va">mymax</span>, by <span class="op">=</span> <span class="fl">.02</span><span class="op">)</span></span>
@@ -1907,7 +1920,7 @@ along with the marginal prior.</p>
 <span>  <span class="fu"><a href="https://rdrr.io/r/graphics/abline.html" class="external-link">abline</a></span><span class="op">(</span>h <span class="op">=</span> <span class="fl">0</span>, lty <span class="op">=</span> <span class="fl">3</span><span class="op">)</span></span>
 <span>  <span class="fu"><a href="https://rdrr.io/r/graphics/lines.html" class="external-link">lines</a></span><span class="op">(</span><span class="va">myats</span>, <span class="fu"><a href="https://rdrr.io/r/stats/Normal.html" class="external-link">dnorm</a></span><span class="op">(</span><span class="va">myats</span>, <span class="va">b0</span>, <span class="fu"><a href="https://rdrr.io/r/base/MathFun.html" class="external-link">sqrt</a></span><span class="op">(</span><span class="va">B0</span><span class="op">)</span><span class="op">)</span>, lwd <span class="op">=</span> <span class="fl">1.5</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
-<p><img src="Chapter11_files/figure-html/unnamed-chunk-38-1.png" class="r-plt" alt="" width="768"></p>
+<p><img src="Chapter11_files/figure-html/unnamed-chunk-39-1.png" class="r-plt" alt="" width="768"></p>
 </div>
 <div class="section level4">
 <h4 id="example-11-13-us-gdp-data-quantitative-model-order-selection">Example 11.13: US GDP data: Quantitative model-order selection<a class="anchor" aria-label="anchor" href="#example-11-13-us-gdp-data-quantitative-model-order-selection"></a>
@@ -1916,7 +1929,7 @@ along with the marginal prior.</p>
 towards computing its numerical value by Rao-Blackwellization. We first
 define a numerically stable version of the log-sum-exp (log-mean-exp)
 function.</p>
-<div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">logsumexp</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">maxx</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span></span>
 <span>  <span class="va">maxx</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">x</span> <span class="op">-</span> <span class="va">maxx</span><span class="op">)</span><span class="op">)</span><span class="op">)</span></span>
@@ -1926,7 +1939,7 @@ function.</p>
 <span>  <span class="fu"><a href="../reference/Logsumexp.html">logsumexp</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">x</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
 <p>Now we are ready to compute.</p>
-<div class="sourceCode" id="cb43"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">logSD</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="cn">NA_real_</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_len</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span> <span class="op">-</span> <span class="fl">1</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">p</span> <span class="op">&lt;-</span> <span class="va">i</span></span>
@@ -1945,7 +1958,7 @@ unstable.</p>
 compare models which were estimated conditional on the same initial
 data. Thus, we re-estimate conditioning on one extra initial
 observation.</p>
-<div class="sourceCode" id="cb44"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="va">seed</span><span class="op">)</span></span>
 <span><span class="va">res2</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">vector</a></span><span class="op">(</span><span class="st">"list"</span>, <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">res2</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
@@ -1957,7 +1970,7 @@ observation.</p>
 <p>And now, we always condition on the first four observations
 (irrespectively of the model order). This makes it possible to compare
 all AR models via model probabilities.</p>
-<div class="sourceCode" id="cb45"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/base/Random.html" class="external-link">set.seed</a></span><span class="op">(</span><span class="va">seed</span><span class="op">)</span></span>
 <span><span class="va">res3</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/vector.html" class="external-link">vector</a></span><span class="op">(</span><span class="st">"list"</span>, <span class="fl">5</span><span class="op">)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">res3</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
@@ -1968,7 +1981,7 @@ all AR models via model probabilities.</p>
 <span><span class="op">}</span></span></code></pre></div>
 <p>We now compute Chib’s estimator, evaluated at the posterior
 median.</p>
-<div class="sourceCode" id="cb46"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">allres</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="va">res</span>, <span class="va">res2</span>, <span class="va">res3</span><span class="op">)</span></span>
 <span><span class="va">logML</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="cn">NA_real_</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">allres</span><span class="op">)</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">res</span><span class="op">)</span><span class="op">)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">i</span> <span class="kw">in</span> <span class="fu"><a href="https://rdrr.io/r/base/seq.html" class="external-link">seq_along</a></span><span class="op">(</span><span class="va">allres</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
@@ -2027,7 +2040,7 @@ median.</p>
 </tbody>
 </table>
 <p>The values below should be equal to the logSD values from above.</p>
-<div class="sourceCode" id="cb47"><pre class="downlit sourceCode r">
+<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">pairwiselogML</span> <span class="op">&lt;-</span> <span class="va">logML</span><span class="op">[</span><span class="fl">2</span>, <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">]</span> <span class="op">-</span> <span class="va">logML</span><span class="op">[</span><span class="fl">1</span>, <span class="fl">2</span><span class="op">:</span><span class="fl">5</span><span class="op">]</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">pairwiselogML</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/names.html" class="external-link">names</a></span><span class="op">(</span><span class="va">logSD</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="va">pairwiselogML</span>, <span class="fl">2</span><span class="op">)</span></span>
@@ -2038,14 +2051,6 @@ median.</p>
 <h4 id="example-11-14-us-gdp-data-choosing-the-model-order-via-marginal-likelihoods">Example 11.14: US GDP data: Choosing the model order via marginal
 likelihoods<a class="anchor" aria-label="anchor" href="#example-11-14-us-gdp-data-choosing-the-model-order-via-marginal-likelihoods"></a>
 </h4>
-<p>For convenience, we write a small function which converts log
-marginal likelihoods to posterior model probabilities.</p>
-<div class="sourceCode" id="cb48"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">logML2post</span> <span class="op">&lt;-</span> <span class="kw">function</span><span class="op">(</span><span class="va">logML</span>, <span class="va">prior</span> <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/rep.html" class="external-link">rep</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fu"><a href="https://rdrr.io/r/base/length.html" class="external-link">length</a></span><span class="op">(</span><span class="va">logML</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">{</span></span>
-<span>  <span class="va">logpost_unnorm</span> <span class="op">&lt;-</span> <span class="va">logML</span> <span class="op">+</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">log</a></span><span class="op">(</span><span class="va">prior</span><span class="op">)</span></span>
-<span>  <span class="va">post_unnorm</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/Log.html" class="external-link">exp</a></span><span class="op">(</span><span class="va">logpost_unnorm</span> <span class="op">-</span> <span class="fu"><a href="https://rdrr.io/r/base/Extremes.html" class="external-link">max</a></span><span class="op">(</span><span class="va">logpost_unnorm</span><span class="op">)</span><span class="op">)</span></span>
-<span>  <span class="va">post_unnorm</span> <span class="op">/</span> <span class="fu"><a href="https://rdrr.io/r/base/sum.html" class="external-link">sum</a></span><span class="op">(</span><span class="va">post_unnorm</span><span class="op">)</span></span>
-<span><span class="op">}</span></span></code></pre></div>
 <p>To compute model probabilities, we use the uniform and the penalty
 prior.</p>
 <div class="sourceCode" id="cb49"><pre class="downlit sourceCode r">
@@ -2164,7 +2169,8 @@ for
 <p>We do the same for the inflation data (currently not included in the
 book).</p>
 <div class="sourceCode" id="cb54"><pre class="downlit sourceCode r">
-<code class="sourceCode R"><span><span class="va">ardat</span> <span class="op">&lt;-</span> <span class="va">arret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
+<code class="sourceCode R"><span><span class="fu"><a href="https://rdrr.io/r/utils/data.html" class="external-link">data</a></span><span class="op">(</span><span class="st">"inflation"</span>, package <span class="op">=</span> <span class="st">"BayesianLearningCode"</span><span class="op">)</span></span>
+<span><span class="va">ardat</span> <span class="op">&lt;-</span> <span class="va">arret</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/list.html" class="external-link">list</a></span><span class="op">(</span><span class="op">)</span></span>
 <span><span class="kw">for</span> <span class="op">(</span><span class="va">p</span> <span class="kw">in</span> <span class="fl">1</span><span class="op">:</span><span class="fl">4</span><span class="op">)</span> <span class="op">{</span></span>
 <span>  <span class="va">y</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/utils/head.html" class="external-link">tail</a></span><span class="op">(</span><span class="va">inflation</span>, <span class="op">-</span><span class="va">p</span><span class="op">)</span></span>
 <span>  <span class="va">Xy</span> <span class="op">&lt;-</span> <span class="fu">ARdesignmatrix</span><span class="op">(</span><span class="va">inflation</span>, <span class="va">p</span><span class="op">)</span></span>
