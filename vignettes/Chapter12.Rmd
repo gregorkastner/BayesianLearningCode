@@ -1043,10 +1043,10 @@ N <- length(y)
 # expected number of zeros
 N*exp(-My) 
 
-# probability to observe at least 46 zeros
-formatC((1-pbinom(22,N, exp(-My))), format = "e", digits = 3)
-formatC((1-pbinom(45,N, exp(-My))), format = "e", digits = 3)
-
+# probability to observe at least the observed number of zeros
+Te <- sum(y == 0)
+formatC(pbinom(Te - 1L, N, exp(-My), lower.tail = FALSE),
+        format = "e", digits = 3)
 
 Tobs <-Vy-My
 
