@@ -646,12 +646,23 @@ lMF <- lMF_uncorr - sum(log(y))
 knitr::kable(round(cbind(lM0, lMF_uncorr, lMF), 2))
 ```
 
+For convenience, we write a small function which converts log marginal
+likelihoods to posterior model probabilities.
+
+```{r}
+logML2post <- function(logML, prior = rep(1, length(logML))) {
+  logpost_unnorm <- logML + log(prior)
+  post_unnorm <- exp(logpost_unnorm - max(logpost_unnorm))
+  post_unnorm / sum(post_unnorm)
+}
+```
+
 We then compute the posterior model probabilities under the assumption that
 both models have equal prior probabilities (which hence can be omitted).
 We find a  clear preference for the transformed model.
 
 ```{r}
-model_probs <- exp(c(lM0, lMF)) / (exp(lM0)+exp(lMF))
+model_probs <- logML2post(c(lM0, lMF))
 names(model_probs) <- c("P(M0)", "P(MF)")
 print(round(model_probs, 2))
 ```
@@ -1062,17 +1073,6 @@ round(pairwiselogML, 2)
 ```
 
 ### Example 11.14: US GDP data: Choosing the model order via marginal likelihoods
-
-For convenience, we write a small function which converts log marginal
-likelihoods to posterior model probabilities.
-
-```{r}
-logML2post <- function(logML, prior = rep(1, length(logML))) {
-  logpost_unnorm <- logML + log(prior)
-  post_unnorm <- exp(logpost_unnorm - max(logpost_unnorm))
-  post_unnorm / sum(post_unnorm)
-}
-```
 
 To compute model probabilities, we use the uniform and the penalty prior.
 
