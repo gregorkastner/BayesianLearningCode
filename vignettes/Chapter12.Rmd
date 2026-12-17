@@ -979,11 +979,10 @@ Vy <- var(y)
 
 (To <-Vy-My)
 
-T1 <- sqrt(N)*To/(sqrt(Vy*(1+Vy)))
-print(c(T1,1-pnorm(T1)))
-
-T2 <- sqrt(N)*To/(sqrt(My*(1+My)))
-print(c(T2,1-pnorm(T2)))
+T1 <- sqrt(N) * To / (sqrt(2) * My)  # mu estimated by the sample mean
+T2 <- sqrt(N) * To / (sqrt(2) * Vy)  # mu estimated by the sample variance
+(rbind(mean = c(T = T1, p = pnorm(T1, lower.tail = FALSE)),
+       variance = c(T = T2, p = pnorm(T2, lower.tail = FALSE))))
 
 a0 <- 1
 b0 <- 0
