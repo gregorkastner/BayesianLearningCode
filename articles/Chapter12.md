@@ -205,8 +205,7 @@ knitr::kable(rbind(AIC, BIC), digits = 2)
 
 #### Example 12.3: CHF exchange rate data: Testing normal vs. t using AIC and BIC
 
-Let’s load the data first and make some space for the draws under the
-three models.
+First we load the data and compute log returns.
 
 ``` r
 
