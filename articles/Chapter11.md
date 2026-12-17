@@ -64,10 +64,10 @@ data("movies", package = "BayesianLearningCode")
 y <- movies[, "OpenBoxOffice"]
 covs <- c("Budget", "Screens", "Comedy")
 X <- scale(movies[, covs], scale = FALSE) # center the covariates
-gammas <- cbind(rep(0:1, each = 4),
-                rep(rep(0:1, each = 2), 2),
-                rep(0:1, 4))
-colnames(gammas) <- colnames(X)
+gammas <- expand.grid(Comedy = 0:1,
+                      Screens = 0:1,
+                      Budget = 0:1)
+gammas <- as.matrix(gammas)[, colnames(X)]
 ```
 
 We specify the prior parameters and compute the log marginal
@@ -408,11 +408,6 @@ probabilities of the 10 top models visited during MCMC.
 
 ``` r
 
-if (pdfplots) {
-  pdf("11-2_2a.pdf", width = 3, height = 3)
-}
-par(mfrow = c(1, 1), mar = c(2.5, 2.5, 1.5, .5), mgp = c(1.5, .5, 0),
-    font.main = 1)
 p <- ncol(X)
 barplot(colMeans(res_gunif$gamma_post), col = "blue",
         names.arg = 1:p, xlab = "Covariate", ylab = "PIP")
@@ -453,11 +448,6 @@ draws of the model size and its posterior distribution.
 
 ``` r
 
-if (pdfplots) {
-  pdf("11-2_1.pdf", width = 6, height = 3)
-}
-par(mfrow = c(1, 2), mar = c(2.5, 2.5, 1.5, .5), mgp = c(1.5, .5, 0),
-    font.main = 1)
 oopts <- options(scipen = 999)
 k_gamma <- rowSums(res_gunif$gamma_post)
 plot(k_gamma[1:5000], type = "l", xlab = "Draw", ylab = expression(k[gamma]),
@@ -480,9 +470,6 @@ options(oopts)
 
 ``` r
 
-if (pdfplots) {
-  pdf("11-2_3.pdf", width = 8, height = 5)
-}
 px <- 10
 xx <- 0:px
 par(mfrow = c(1, 2))
@@ -565,9 +552,6 @@ We now use the hierarchical prior on the model space and show the PIPs.
 
 ``` r
 
-if (pdfplots) {
-  pdf("11-2_2b.pdf", width = 3, height = 3)
-}
 set.seed(seed)
 res <- varselreg_ghier(y, X, M = M)
 gamma_post_hier <- res$gamma_post
@@ -631,14 +615,10 @@ knitr::kable(cbind(gammas_unique_both, uniform, hierarchical)[io[1:10], ],
 | 0 | 0 | 0 | 1 | 1 | 1 | 0 | 1 | 1 | 0.0247 | 0.0133 |
 | 0 | 1 | 1 | 1 | 1 | 0 | 1 | 1 | 1 | 0.0245 | 0.0400 |
 
-We also determine the posterior distribution of the model space
-complexity.
+We also determine the posterior distribution of the model space size.
 
 ``` r
 
-if (pdfplots) {
-  pdf("11-2_2c.pdf", width = 5, height = 6)
-}
 k_gamma_hier <- rowSums(gamma_post_hier)
 barplot(prop.table(table(factor(k_gamma_hier, levels = 0:p))), col = "blue",
         xlab = expression(k[gamma]), ylab = "Proportions")
@@ -646,13 +626,9 @@ barplot(prop.table(table(factor(k_gamma_hier, levels = 0:p))), col = "blue",
 
 ![](Chapter11_files/figure-html/unnamed-chunk-23-1.png)
 
-and the posterior of $`\pi`$.
+We further obtain the posterior of $`\pi`$.
 
 ``` r
-
-if (pdfplots) {
-  pdf("11-2_2d.pdf", width = 5, height = 6)
-}
 
 a0pi <- b0pi <- 1
 p <- ncol(X)
@@ -676,10 +652,11 @@ legend("topleft", legend = c("posterior", "prior"), col = c("blue", "black"),
 
 #### Example 11.9: Movie data: Bayesian model averaging
 
-As we have sampled the model indicators we can now sample the parameters
-of the regression model, using the frequencies of the different models.
-We write a function for this task. As an alternative we could implement
-this step in the function that performs variable selection.
+After having sampled the model indicators we can now sample the
+parameters of the regression model, using the frequencies of the
+different models. We write a function for this task. As an alternative
+we could include this step in the function that performs variable
+selection.
 
 ``` r
 
@@ -711,7 +688,7 @@ estimates_gprior <- function(y, X, gammas_unique, n_gamma) {
     BN <- g/(1+g) * solve(crossprod(X_gamma))
     bN <- BN %*% crossprod(X_gamma, y)
      
-    CN <- (SSE0 - t(bN) %*% solve(BN) %*% bN) / 2
+    CN <- (SSE0 - t(bN) %*% solve(BN, bN)) / 2
     sigma2 <- rinvgamma(freq_imod, cN, CN)
     sigma2_post[ind] <- sigma2
 
@@ -767,7 +744,7 @@ knitr::kable(cbind(res_unif, res_hier), digits = 2)
 | Vol-1-3  |  18.45 |          21.60 |  24.73 |  18.42 |          21.56 |  24.77 |
 | sigma2   |  53.08 |          71.34 |  96.77 |  52.53 |          70.45 |  95.19 |
 
-Even if we are estimating a slightly different model, we may compare
+Even though we are estimating a slightly different model, we may compare
 this table with the result reported under the horseshoe prior in Chapter
 6 in Table 6.2. The 95% credible intervals of the effects of *Screens*,
 *Vol-4-6*, and *Vol-1-3* are rather similar and do not contain zero,
@@ -825,7 +802,7 @@ We implement variable selection in a probit model.
 ``` r
 
 varsel_probit <- function(y, X, a0 = 0, A0 = 100, B0 = 1,
-                   burnin = 1000L, M = 20000L / mcmcspeedup) {
+                          burnin = 1000L, M = 20000L / mcmcspeedup) {
   # Define quantities for the Gibbs sampler
   N <- length(y)
   p <- ncol(X)  # number of regression effects
@@ -871,15 +848,15 @@ varsel_probit <- function(y, X, a0 = 0, A0 = 100, B0 = 1,
     B0_prop.inv <- diag(c(1/A0, rep(1/B0, k_gamma)), nrow = k_gamma + 1)
     BN_prop.inv <- B0_prop.inv + crossprod(X_gamma_prop)        
    
-    bN_prop <- solve(BN_prop.inv) %*% (crossprod(X_gamma_prop, z) +
-      B0_prop.inv %*% b0_prop)
+    bN_prop <- solve(BN_prop.inv, crossprod(X_gamma_prop, z) +
+        B0_prop.inv %*% b0_prop)
     SSE_prop <- as.numeric(crossprod(z) + t(b0_prop) %*% B0_prop.inv %*% 
       b0_prop - t(bN_prop) %*% BN_prop.inv %*% bN_prop)
  
     lmarlik_prop <- (- N / 2) * log(2*pi) - SSE_prop/2 +
       0.5 * (log(det(B0_prop.inv)) - log(det(BN_prop.inv)))
    
-    bN_old <- solve(BN_old.inv) %*% (crossprod(X_gamma_old, z) +
+    bN_old <- solve(BN_old.inv, crossprod(X_gamma_old, z) +
       B0_old.inv %*% b0_old)
     SSE_old <- as.numeric(crossprod(z) +  t(b0_old) %*% B0_old.inv %*% b0_old -
       t(bN_old) %*% BN_old.inv %*% bN_old)
@@ -980,14 +957,9 @@ very high probability.
 
 ``` r
 
-if (pdfplots) {
-  pdf("11-3_5.pdf", width = 5, height = 6)
-}
 colMeans(res$gamma_post)
 #>  female   age18 wcollar unemp97  irrel1  irrel2  irrel3  irrel4  irrel5 
 #>  1.0000  1.0000  0.9190  1.0000  0.0530  0.0165  0.0320  0.1790  0.0310
-
-par(mfrow = c(1, 1), mar = c(2.5, 2.5, 1.5, .5), mgp = c(1.5, .5, 0))
 barplot(colMeans(res$gamma_post), col = "blue", names.arg = 1:p, 
         xlab = "Covariate", ylab = "PIP")
 ```
@@ -1224,8 +1196,8 @@ for (i in seq_along(allres)) {
     beta_med <- apply(myres$betas, 2, median)
     sigma2_med <- median(myres$sigma2s)
     BN_med <- solve(solve(myres$B0) + crossprod(myres$X) / sigma2_med)
-    bN_med <- BN_med %*% (solve(myres$B0) %*% myres$b0 + 
-                            crossprod(myres$X, myres$y) / sigma2_med)
+    bN_med <- BN_med %*% (solve(myres$B0, myres$b0) +
+                          crossprod(myres$X, myres$y) / sigma2_med)
     logML[i, j] <-
       sum(dnorm(myres$y, myres$X %*% beta_med, sqrt(sigma2_med), log = TRUE)) +
       dmvnorm(beta_med, myres$b0, myres$B0, log = TRUE) +
@@ -1526,8 +1498,8 @@ for (i in seq_along(allres)) {
     beta_med <- apply(myres$betas, 2, median)
     sigma2_med <- median(myres$sigma2s)
     BN_med <- solve(solve(myres$B0) + crossprod(myres$X) / sigma2_med)
-    bN_med <- BN_med %*% (solve(myres$B0) %*% myres$b0 + 
-                            crossprod(myres$X, myres$y) / sigma2_med)
+    bN_med <- BN_med %*% (solve(myres$B0, myres$b0) +
+                          crossprod(myres$X, myres$y) / sigma2_med)
     logML[i, j] <-
       sum(dnorm(myres$y, myres$X %*% beta_med, sqrt(sigma2_med), log = TRUE)) +
       dmvnorm(beta_med, myres$b0, myres$B0, log = TRUE) +
