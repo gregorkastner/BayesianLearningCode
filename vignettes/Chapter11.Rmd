@@ -1184,6 +1184,7 @@ for (p in 1:4) {
 We do the same for the inflation data (currently not included in the book).
 
 ```{r}
+data("inflation", package = "BayesianLearningCode")
 ardat <- arret <- list()
 for (p in 1:4) {
   y <- tail(inflation, -p)
