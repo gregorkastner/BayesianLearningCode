@@ -891,16 +891,17 @@ knitr::kable(round(nkept / ess, 2))
 We now repeat the above exercise, but use the conditional posterior resulting
 from an auxiliary moment-matched prior in Step (d).
 
-Note: Currently, three methods are implemented:
+Three choices for the auxiliary prior are implemented:
 
-1. Ignore the part coming from $y_0$ and only moment-match the shifted beta
-prior. This is described in the manuscript (auxprior = analytical1)
+1. Moment-match the shifted beta prior only, ignoring the contribution of
+$y_0$ (`auxprior = "analytical1"`, the version described in the book).
 
-2. Use a part coming from the determinant of the density of $y_0$, resulting in
-a shifted $\mathcal{B}(a^\phi + 0.5, b^\phi + 0.5)$ (auxprior = analytical2)
+2. Additionally account for the determinant term of the density of $y_0$,
+which yields a shifted $\mathcal{B}(a^\phi + 0.5, b^\phi + 0.5)$
+(`auxprior = "analytical2"`).
 
-3. Numerically approximate mode and curvature of the distribution at every
-iteration (auxprior = numerical)
+3. Numerically approximate the mode and curvature of the target at every
+iteration (`auxprior = "numerical"`).
 
 ```{r}
 auxprior <- "analytical1"
@@ -998,7 +999,7 @@ stationary3 <- data.frame(zeta = zetas, phi = phis, sigma2 = sigma2s, y0 = y0s)
 ```
 
 Again, we investigate traceplots and empirical autocorrelation functions of the
-draws. In addition, we check the percentage of accepted draws in MH-step (d).
+draws. In addition, we report the acceptance ratio of MH-step (d).
 
 ```{r}
 par(mfrow = c(4, 2), mar = c(2.5, 2.8, 1.5, .1), mgp = c(1.5, .5, 0), lwd = 1.5,
