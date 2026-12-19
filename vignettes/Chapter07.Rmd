@@ -1342,10 +1342,12 @@ Let's also check some QQ plots for equivalence.
 ```{r, echo = -1, fig.width = 8, fig.height = 4}
 par(mfcol = c(1, 2), mar = c(2.5, 2.5, 1.5, .1), mgp = c(1.5, .5, 0), lwd = 2,
     font.main = 1)
-qqplot(thetas[, 2], thetas2[, 2])
-abline(c(0, 1), col = 2)
-qqplot(thetas2[, 2], thetas3[, 2])
-abline(c(0, 1), col = 2)
+qqplot(thetas[, 2], thetas2[, 2], main = "Gaussian vs. truncated RW",
+       xlab = "Gaussian RW", ylab = "Truncated RW")
+abline(0, 1, col = 2)
+qqplot(thetas2[, 2], thetas3[, 2], main = "Truncated vs. transformed RW",
+       xlab = "Truncated RW", ylab = "Transformed RW")
+abline(0, 1, col = 2)
 ```
 
 Now, we compare acceptance rates and inefficiency factors for all 9 samplers.
@@ -1524,12 +1526,16 @@ for (i in 2:11) {
     eta_hat_female_t[, i] <- eta_hat_female_t[, i - 1] %*% mean_xi_female
     eta_hat_male_t[, i] <- eta_hat_male_t[, i - 1] %*% mean_xi_male
 }
-barplot(eta_hat_female_t, main = "Women", xlab = "Year", ylab = "Wage groups")
-barplot(eta_hat_male_t, main = "Men", xlab = "Year", ylab = "Wage groups")
+barplot(eta_hat_female_t, main = "Women", xlab = "Year",
+        ylab = "Share of workers", xlim = c(0, 17))
+barplot(eta_hat_male_t, main = "Men", xlab = "Year",
+        ylab = "Share of workers", xlim = c(0, 17),
+        legend.text = rownames(eta_hat_male_t),
+        args.legend = list(x = "right", title = "Wage\ncategory", bty = "n"))
 ```
 
-We inspect the posterior distributions of $\eta_{t,2}$ for wage
-category 2 (left-hand side) versus $\eta_{t,5}$ for wage category 5
+We inspect the posterior distributions of $\eta_{g,t,2}$ for wage
+category 2 (left-hand side) versus $\eta_{g,t,5}$ for wage category 5
 (right-hand side) in year $t = 10$ for females and males.
 
 ```{r, echo = -c(1:2)}
