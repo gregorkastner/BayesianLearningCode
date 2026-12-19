@@ -700,7 +700,7 @@ Now we are ready to sample.
 y0s <- sigma2s <- zetas <- phis <- rep(NA_real_, ndraws)
 zeta <- 0
 phi <- .8
-sigma2 <- var(y) * (1 - phi)
+sigma2 <- var(y) * (1 - phi^2)
 naccepts <- 0
 
 for (m in seq_len(ndraws + nburn)) {
@@ -759,7 +759,7 @@ bphi <- 10
 y0s <- sigma2s <- zetas <- phis <- rep(NA_real_, ndraws)
 zeta <- 0
 phi <- .8
-sigma2 <- var(y) * (1 - phi)
+sigma2 <- var(y) * (1 - phi^2)
 naccepts <- 0
 
 for (m in seq_len(ndraws + nburn)) {
@@ -931,7 +931,7 @@ if (auxprior != "numerical") {
 y0s <- sigma2s <- zetas <- phis <- rep(NA_real_, ndraws)
 zeta <- 0
 phi <- .8
-sigma2 <- var(y) * (1 - phi)
+sigma2 <- var(y) * (1 - phi^2)
 naccepts <- 0
 
 for (m in seq_len(ndraws + nburn)) {
