@@ -226,11 +226,11 @@ for (i in 1:5) {
     dens_conj_2 <- density(res_conj_2$betas[, i], bw = "SJ", adj = 2)
   } else {
     name <- bquote(sigma[epsilon]^2)
-    dens_improper <- density(res_improper$sigma2, bw = "SJ", adj = 2)
-    dens_semi_1 <- density(res_semi_1$sigma2, bw = "SJ", adj = 2)
-    dens_semi_2 <- density(res_semi_2$sigma2, bw = "SJ", adj = 2)
-    dens_conj_1 <- density(res_conj_1$sigma2, bw = "SJ", adj = 2)
-    dens_conj_2 <- density(res_conj_2$sigma2, bw = "SJ", adj = 2)
+    dens_improper <- density(res_improper$sigma2s, bw = "SJ", adj = 2)
+    dens_semi_1 <- density(res_semi_1$sigma2s, bw = "SJ", adj = 2)
+    dens_semi_2 <- density(res_semi_2$sigma2s, bw = "SJ", adj = 2)
+    dens_conj_1 <- density(res_conj_1$sigma2s, bw = "SJ", adj = 2)
+    dens_conj_2 <- density(res_conj_2$sigma2s, bw = "SJ", adj = 2)
   } 
   
   plot(dens_improper, main = "", xlab = name, ylab = "",
@@ -468,7 +468,10 @@ lines), alongside the unobservable true values (red circles).
 yaug[missing] <- NA
 
 where <- seq(max(missing) - 13, max(missing) + 3)
-plot(where, yaug[where], type = "l", ylim = range(ymisses[, i]),
+inwin <- which(missing %in% where)
+plot(where, yaug[where], type = "l",
+     ylim = range(yaug[where], ymisses[, inwin], logret[missing[inwin]],
+                  na.rm = TRUE),
      xlab = "Time", ylab = "", main = "U.S. GDP growth")
 for (i in seq_along(missing)) {
   for (j in seq_len(nrow(ymisses))) {
@@ -479,7 +482,7 @@ for (i in seq_along(missing)) {
   points(missing[i], logret[missing[i]], col = 2, cex = 2, pch = 16)
   lines(c(missing[i] - 1, missing[i], missing[i] + 1),
         c(yaug[missing[i] - 1], logret[missing[i]], yaug[missing[i] + 1]),
-        col = 2, cex = 2)
+        col = 2)
 }
 ```
 
@@ -513,8 +516,8 @@ for (i in 1:4) {
     dens_aug <- density(betas[, i], bw = "SJ", adj = 2)
   } else {
     name <- bquote(sigma[epsilon]^2)
-    dens_improper <- density(res[[2]]$sigma2, bw = "SJ", adj = 2)
-    dens_drop <- density(res_drop$sigma2, bw = "SJ", adj = 2)
+    dens_improper <- density(res[[2]]$sigma2s, bw = "SJ", adj = 2)
+    dens_drop <- density(res_drop$sigma2s, bw = "SJ", adj = 2)
     dens_aug <- density(sigma2s, bw = "SJ", adj = 2)
   } 
   
@@ -562,7 +565,7 @@ sigma2[, "1"] <- res[[1]]$sigma2s / (1 - phi^2)
 # AR(2):
 phi1 <- res[[2]]$betas[, 2]
 phi2 <- res[[2]]$betas[, 3]
-sigma2[, "2"] <- (1 - phi2) * res[[1]]$sigma2s / 
+sigma2[, "2"] <- (1 - phi2) * res[[2]]$sigma2s / 
   ((1 + phi2) * (1 - phi1^2 + phi2^2 - 2 * phi2))
   
 plot(density(mu[, "0"], bw = "SJ", adj = 2), xlim = range(mu), ylab = "",
@@ -616,7 +619,7 @@ phi1 <- res2[[2]]$betas[!nonstationary[, 2], 2]
 phi2 <- res2[[2]]$betas[!nonstationary[, 2], 3]
 sigma2[["2"]] <- (1 - phi2) * res2[[2]]$sigma2s[!nonstationary[, 2]] / 
   ((1 + phi2) * (1 - phi1^2 + phi2^2 - 2 * phi2))
-  
+
 plot(density(mu[["0"]], bw = "SJ", adj = 2), xlim = range(mu), ylab = "",
        main = "Posterior of the marginal mean", xlab = expression(mu))
 for (p in 1:2) lines(density(mu[[as.character(p)]], bw = "SJ", adj = 2),
@@ -625,7 +628,7 @@ legend("topright", paste0("p = ", 0:2), col = 1:3, lty = 1:3)
 
 plot(density(sigma2[["0"]], bw = "SJ", adj = 2), xlim = range(sigma2),
      xlab = expression(sigma^2), ylab = "",
-     main = "Posterior of the marginal variance", )
+     main = "Posterior of the marginal variance")
 for (p in 1:2) lines(density(sigma2[[as.character(p)]], bw = "SJ", adj = 2),
                      col = p + 1, lty = p + 1)
 legend("topright", paste0("p = ", 0:2), col = 1:3, lty = 1:3)
@@ -682,7 +685,7 @@ Now we are ready to sample.
 y0s <- sigma2s <- zetas <- phis <- rep(NA_real_, ndraws)
 zeta <- 0
 phi <- .8
-sigma2 <- var(y) * (1 - phi)
+sigma2 <- var(y) * (1 - phi^2)
 naccepts <- 0
 
 for (m in seq_len(ndraws + nburn)) {
@@ -728,8 +731,8 @@ for (m in seq_len(ndraws + nburn)) {
   }
 }
 stationary1 <- data.frame(zeta = zetas, phi = phis, sigma2 = sigma2s, y0 = y0s)
-(naccepts1 <- naccepts)
-#> [1] 825
+((naccepts1 <- naccepts) / ndraws)
+#> [1] 0.825
 ```
 
 We repeat the exercise with a more informative beta prior.
@@ -743,7 +746,7 @@ bphi <- 10
 y0s <- sigma2s <- zetas <- phis <- rep(NA_real_, ndraws)
 zeta <- 0
 phi <- .8
-sigma2 <- var(y) * (1 - phi)
+sigma2 <- var(y) * (1 - phi^2)
 naccepts <- 0
 
 for (m in seq_len(ndraws + nburn)) {
@@ -789,8 +792,8 @@ for (m in seq_len(ndraws + nburn)) {
   }
 }
 stationary2 <- data.frame(zeta = zetas, phi = phis, sigma2 = sigma2s, y0 = y0s)
-(naccepts2 <- naccepts)
-#> [1] 237
+((naccepts2 <- naccepts) / ndraws)
+#> [1] 0.237
 ```
 
 To conclude, we compare the posteriors of $`\phi`$ under the improper
@@ -846,7 +849,7 @@ for (i in seq_along(stationary2)) {
 #### Example 7.11: Inflation data: IF and ESS
 
 We now compute an estimate of the effective sample size (ESS) and the
-inefficiency factor (IF) use the coda package.
+inefficiency factor (IF) using the coda package.
 
 ``` r
 
@@ -863,6 +866,10 @@ ess <- rbind(unrestricted = c(ess1, y0 = NA),
              postprocessed = c(ess2, y0 = NA),
              betapriorflat = ess3,
              betapriorinformative = ess4)
+nkept <- c(unrestricted = ndraws,
+           postprocessed = sum(!nonstationary[, 1]),
+           betapriorflat = ndraws,
+           betapriorinformative = ndraws)
 knitr::kable(round(ess))
 ```
 
@@ -875,13 +882,13 @@ knitr::kable(round(ess))
 
 ``` r
 
-knitr::kable(round(ndraws / ess, 2))
+knitr::kable(round(nkept / ess, 2))
 ```
 
 |                      |  zeta |   phi | sigma2 |  y0 |
 |:---------------------|------:|------:|-------:|----:|
 | unrestricted         |  1.00 |  1.00 |   1.20 |  NA |
-| postprocessed        |  1.04 |  1.04 |   1.13 |  NA |
+| postprocessed        |  1.00 |  1.00 |   1.08 |  NA |
 | betapriorflat        |  3.94 |  5.37 |   1.00 | 1.0 |
 | betapriorinformative | 12.96 | 34.53 |   1.00 | 1.1 |
 
@@ -890,18 +897,19 @@ knitr::kable(round(ndraws / ess, 2))
 We now repeat the above exercise, but use the conditional posterior
 resulting from an auxiliary moment-matched prior in Step (d).
 
-Note: Currently, three methods are implemented:
+Three choices for the auxiliary prior are implemented:
 
-1.  Ignore the part coming from $`y_0`$ and only moment-match the
-    shifted beta prior. This is currently described in the manuscript
-    (auxprior = analytical1)
+1.  Moment-match the shifted beta prior only, ignoring the contribution
+    of $`y_0`$ (`auxprior = "analytical1"`, the version described in the
+    book).
 
-2.  Use a part coming from the determinant of the density of $`y_0`$,
-    resulting in a shifted $`\mathcal{B}(a^\phi + 0.5, b^\phi + 0.5)`$
-    (auxprior = analytical2)
+2.  Additionally account for the determinant term of the density of
+    $`y_0`$, which yields a shifted
+    $`\mathcal{B}(a^\phi + 0.5, b^\phi + 0.5)`$
+    (`auxprior = "analytical2"`).
 
-3.  Numerically approximate mode and curvature of the distribution at
-    every iteration (auxprior = numerical)
+3.  Numerically approximate the mode and curvature of the target at
+    every iteration (`auxprior = "numerical"`).
 
 ``` r
 
@@ -925,7 +933,7 @@ if (auxprior != "numerical") {
   # For the numerical method, we need the density function of the target
   dprior <- function(phi, zeta, sigma2, y0, aphi, bphi, log = FALSE) {
     inside <- phi <= 1 & phi >= -1
-    logdens <- -Inf
+    logdens <- rep(-Inf, length(phi))
     logdens[inside] <- dbetarescaled(phi[inside], aphi, bphi, log = TRUE) +
       dnorm(y0, zeta / (1 - phi[inside]), sqrt(sigma2 / (1 - phi[inside]^2)),
             log = TRUE)
@@ -937,7 +945,7 @@ if (auxprior != "numerical") {
 y0s <- sigma2s <- zetas <- phis <- rep(NA_real_, ndraws)
 zeta <- 0
 phi <- .8
-sigma2 <- var(y) * (1 - phi)
+sigma2 <- var(y) * (1 - phi^2)
 naccepts <- 0
 
 for (m in seq_len(ndraws + nburn)) {
@@ -962,7 +970,7 @@ for (m in seq_len(ndraws + nburn)) {
     mode <- optimize(dprior, c(-1, 1), zeta = zeta, sigma2 = sigma2, y0 = y0,
                      aphi = aphi, bphi = bphi, log = TRUE, maximum = TRUE)$maximum
     dd <- numDeriv::hessian(dprior, mode, zeta = zeta, sigma2 = sigma2, y0 = y0,
-                            aphi = aphi, bphi = bphi)
+                            aphi = aphi, bphi = bphi, log = TRUE)
     auxpriormean <- mode
     auxpriorvar <- -1 / as.numeric(dd)
   }
@@ -996,12 +1004,13 @@ for (m in seq_len(ndraws + nburn)) {
   }
 }
 stationary3 <- data.frame(zeta = zetas, phi = phis, sigma2 = sigma2s, y0 = y0s)
-naccepts3 <- naccepts
+((naccepts3 <- naccepts) / ndraws)
+#> [1] 0.309
 ```
 
 Again, we investigate traceplots and empirical autocorrelation functions
-of the draws. In addition, we check the percentage of accepted draws in
-MH-step (d).
+of the draws. In addition, we report the acceptance ratio of MH-step
+(d).
 
 ``` r
 
@@ -1074,7 +1083,7 @@ knitr::kable(round(ndraws / ess, 2))
 
 #### Example 7.13: CHF exchange rate data: Fitting an MA(1) model using a random walk MH
 
-First, we load the data and compute the growth of the absolute log
+First, we load the data and compute the changes of the absolute log
 returns.
 
 ``` r
@@ -1356,9 +1365,12 @@ Let’s also check some QQ plots for equivalence.
 
 ``` r
 
-abline(c(0, 1), col = 2)
-qqplot(thetas2[, 2], thetas3[, 2])
-abline(c(0, 1), col = 2)
+qqplot(thetas[, 2], thetas2[, 2], main = "Gaussian vs. truncated RW",
+       xlab = "Gaussian RW", ylab = "Truncated RW")
+abline(0, 1, col = 2)
+qqplot(thetas2[, 2], thetas3[, 2], main = "Truncated vs. transformed RW",
+       xlab = "Truncated RW", ylab = "Transformed RW")
+abline(0, 1, col = 2)
 ```
 
 ![](Chapter07_files/figure-html/unnamed-chunk-46-1.png)
@@ -1598,14 +1610,18 @@ for (i in 2:11) {
     eta_hat_female_t[, i] <- eta_hat_female_t[, i - 1] %*% mean_xi_female
     eta_hat_male_t[, i] <- eta_hat_male_t[, i - 1] %*% mean_xi_male
 }
-barplot(eta_hat_female_t, main = "Women", xlab = "Year", ylab = "Wage groups")
-barplot(eta_hat_male_t, main = "Men", xlab = "Year", ylab = "Wage groups")
+barplot(eta_hat_female_t, main = "Women", xlab = "Year",
+        ylab = "Share of workers", xlim = c(0, 17))
+barplot(eta_hat_male_t, main = "Men", xlab = "Year",
+        ylab = "Share of workers", xlim = c(0, 17),
+        legend.text = rownames(eta_hat_male_t),
+        args.legend = list(x = "right", title = "Wage\ncategory", bty = "n"))
 ```
 
 ![](Chapter07_files/figure-html/unnamed-chunk-56-1.png)
 
-We inspect the posterior distributions of $`\eta_{t,2}`$ for wage
-category 2 (left-hand side) versus $`\eta_{t,5}`$ for wage category 5
+We inspect the posterior distributions of $`\eta_{g,t,2}`$ for wage
+category 2 (left-hand side) versus $`\eta_{g,t,5}`$ for wage category 5
 (right-hand side) in year $`t = 10`$ for females and males.
 
 ``` r
