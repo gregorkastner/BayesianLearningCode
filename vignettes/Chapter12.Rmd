@@ -1119,3 +1119,4 @@ for (i in 1:np){
        xlab=" observed data", ylab="simulated data",
        main=paste("Data set ",i) )
 }
+```
