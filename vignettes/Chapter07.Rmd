@@ -246,11 +246,11 @@ for (i in 1:5) {
     dens_conj_2 <- density(res_conj_2$betas[, i], bw = "SJ", adj = 2)
   } else {
     name <- bquote(sigma[epsilon]^2)
-    dens_improper <- density(res_improper$sigma2, bw = "SJ", adj = 2)
-    dens_semi_1 <- density(res_semi_1$sigma2, bw = "SJ", adj = 2)
-    dens_semi_2 <- density(res_semi_2$sigma2, bw = "SJ", adj = 2)
-    dens_conj_1 <- density(res_conj_1$sigma2, bw = "SJ", adj = 2)
-    dens_conj_2 <- density(res_conj_2$sigma2, bw = "SJ", adj = 2)
+    dens_improper <- density(res_improper$sigma2s, bw = "SJ", adj = 2)
+    dens_semi_1 <- density(res_semi_1$sigma2s, bw = "SJ", adj = 2)
+    dens_semi_2 <- density(res_semi_2$sigma2s, bw = "SJ", adj = 2)
+    dens_conj_1 <- density(res_conj_1$sigma2s, bw = "SJ", adj = 2)
+    dens_conj_2 <- density(res_conj_2$sigma2s, bw = "SJ", adj = 2)
   } 
   
   plot(dens_improper, main = "", xlab = name, ylab = "",
@@ -531,8 +531,8 @@ for (i in 1:4) {
     dens_aug <- density(betas[, i], bw = "SJ", adj = 2)
   } else {
     name <- bquote(sigma[epsilon]^2)
-    dens_improper <- density(res[[2]]$sigma2, bw = "SJ", adj = 2)
-    dens_drop <- density(res_drop$sigma2, bw = "SJ", adj = 2)
+    dens_improper <- density(res[[2]]$sigma2s, bw = "SJ", adj = 2)
+    dens_drop <- density(res_drop$sigma2s, bw = "SJ", adj = 2)
     dens_aug <- density(sigma2s, bw = "SJ", adj = 2)
   } 
   
@@ -581,7 +581,7 @@ sigma2[, "1"] <- res[[1]]$sigma2s / (1 - phi^2)
 # AR(2):
 phi1 <- res[[2]]$betas[, 2]
 phi2 <- res[[2]]$betas[, 3]
-sigma2[, "2"] <- (1 - phi2) * res[[1]]$sigma2s / 
+sigma2[, "2"] <- (1 - phi2) * res[[2]]$sigma2s / 
   ((1 + phi2) * (1 - phi1^2 + phi2^2 - 2 * phi2))
   
 plot(density(mu[, "0"], bw = "SJ", adj = 2), xlim = range(mu), ylab = "",
