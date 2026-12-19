@@ -923,7 +923,7 @@ if (auxprior != "numerical") {
   # For the numerical method, we need the density function of the target
   dprior <- function(phi, zeta, sigma2, y0, aphi, bphi, log = FALSE) {
     inside <- phi <= 1 & phi >= -1
-    logdens <- -Inf
+    logdens <- rep(-Inf, length(phi))
     logdens[inside] <- dbetarescaled(phi[inside], aphi, bphi, log = TRUE) +
       dnorm(y0, zeta / (1 - phi[inside]), sqrt(sigma2 / (1 - phi[inside]^2)),
             log = TRUE)
@@ -960,7 +960,7 @@ for (m in seq_len(ndraws + nburn)) {
     mode <- optimize(dprior, c(-1, 1), zeta = zeta, sigma2 = sigma2, y0 = y0,
                      aphi = aphi, bphi = bphi, log = TRUE, maximum = TRUE)$maximum
     dd <- numDeriv::hessian(dprior, mode, zeta = zeta, sigma2 = sigma2, y0 = y0,
-                            aphi = aphi, bphi = bphi)
+                            aphi = aphi, bphi = bphi, log = TRUE)
     auxpriormean <- mode
     auxpriorvar <- -1 / as.numeric(dd)
   }
