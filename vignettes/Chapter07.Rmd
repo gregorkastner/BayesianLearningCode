@@ -746,7 +746,7 @@ for (m in seq_len(ndraws + nburn)) {
   }
 }
 stationary1 <- data.frame(zeta = zetas, phi = phis, sigma2 = sigma2s, y0 = y0s)
-(naccepts1 <- naccepts)
+((naccepts1 <- naccepts) / ndraws)
 ```
 
 We repeat the exercise with a more informative beta prior.
@@ -805,7 +805,7 @@ for (m in seq_len(ndraws + nburn)) {
   }
 }
 stationary2 <- data.frame(zeta = zetas, phi = phis, sigma2 = sigma2s, y0 = y0s)
-(naccepts2 <- naccepts)
+((naccepts2 <- naccepts) / ndraws)
 ```
 
 To conclude, we compare the posteriors of $\phi$ under the improper prior,
@@ -878,8 +878,12 @@ ess <- rbind(unrestricted = c(ess1, y0 = NA),
              postprocessed = c(ess2, y0 = NA),
              betapriorflat = ess3,
              betapriorinformative = ess4)
+nkept <- c(unrestricted = ndraws,
+           postprocessed = sum(!nonstationary[, 1]),
+           betapriorflat = ndraws,
+           betapriorinformative = ndraws)
 knitr::kable(round(ess))
-knitr::kable(round(ndraws / ess, 2))
+knitr::kable(round(nkept / ess, 2))
 ```
 
 ### Example 7.12: Inflation data: Assessing equivalence of two samplers
@@ -990,7 +994,7 @@ for (m in seq_len(ndraws + nburn)) {
   }
 }
 stationary3 <- data.frame(zeta = zetas, phi = phis, sigma2 = sigma2s, y0 = y0s)
-naccepts3 <- naccepts
+((naccepts3 <- naccepts) / ndraws)
 ```
 
 Again, we investigate traceplots and empirical autocorrelation functions of the
