@@ -251,7 +251,7 @@ mles[1, "nu"] <- Inf
 mles[2, "sigma2"] <- mle(y, df = 7)$sigma2hat
 mles[2, "nu"] <- 7
 mles[3, "sigma2"] <- mle(y)$sigma2hat
-mles[3, "nu"] <- mle(y)$nuhat
+(mles[3, "nu"] <- mle(y)$nuhat)
 ```
 
 And finally, we compute AIC and BIC.
