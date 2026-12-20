@@ -153,7 +153,7 @@ knitr::kable(cbind(gammas, phat_gamma = n_gamma / M)[io[1:5], ],
 
 We need to re-load the function which creates the design matrix.
 
-```{r}
+```{r ardesignmatrix}
 ARdesignmatrix <- function(dat, p = 1, conditioninglength = p) {
   d <- p + 1
   N <- length(dat) - p
@@ -169,14 +169,14 @@ ARdesignmatrix <- function(dat, p = 1, conditioninglength = p) {
 
 Let's load the data and compute log returns.
 
-```{r}
+```{r gdp-load}
 data("gdp", package = "BayesianLearningCode")
 logret <- diff(log(gdp))
 ```
 
 Now we compute five OLS estimates and the corresponding AICs and BICs.
 
-```{r}
+```{r ols}
 AIC <- BIC <- rep(NA_real_, 5)
 names(AIC) <- 0:4
 for (i in seq_along(AIC)) {
@@ -199,7 +199,7 @@ knitr::kable(rbind(AIC, BIC), digits = 2)
 
 First we load the data and compute log returns.
 
-```{r}
+```{r chf-load}
 data("exrates", package = "stochvol")
 y <- 100 * diff(log(exrates$USD / exrates$CHF))
 X <- 1
@@ -211,7 +211,7 @@ for the $t$ distribution we have to find it numerically. Thus, we write a
 function first. To ensure positivity for our parameter(s), we work on the log
 scale.
 
-```{r}
+```{r mlefunc}
 mle <- function(y, df = NULL) {
   # We first define the negative log likelihood function. If df is NULL,
   # par is expected to have two elements (logsigma and lognu), otherwise
@@ -243,7 +243,7 @@ mle <- function(y, df = NULL) {
 
 Now we can compute the MLEs.
 
-```{r}
+```{r mle}
 mles <- matrix(NA_real_, nrow = 3, ncol = 2)
 colnames(mles) <- c("sigma2", "nu")
 mles[1, "sigma2"] <- mean(y^2) # same as mle(y, df = Inf)$sigma2hat
@@ -256,7 +256,7 @@ mles[3, "sigma2"] <- mle(y)$sigma2hat
 
 And finally, we compute AIC and BIC.
 
-```{r}
+```{r aicbic}
 res <- matrix(NA_real_, nrow = nrow(mles), ncol = 2)
 colnames(res) <- c("AIC", "BIC")
 rownames(res) <- c("Gaussian", "t_7", "t_nu")
@@ -277,14 +277,14 @@ knitr::kable(t(res), digits = 2)
 
 We will store the MCMC draws of the three models in question.
 
-```{r}
+```{r prep}
 draws <- vector("list", 3)
 ```
 
 Under the zero-mean Gaussian model, the posterior of $\sigma^2$ is inverse
 gamma, and we can easily draw from it.
 
-```{r}
+```{r gaussian-draws}
 set.seed(seed)
 c0 <- 2.5
 C0 <- 1.5
@@ -307,7 +307,7 @@ Under the t distribution with 7 degrees of freedom, the posterior of $\sigma^2$
 is not available in closed form, but we can draw from it using data
 augmentation.
 
-```{r}
+```{r t7-sampler}
 sampler <- function(y, M, burnin, c0, C0, nu, startsigma2 = var(y), thin = 1L) {
   # starting value for sigma2
   sigma2 <- startsigma2
@@ -342,7 +342,7 @@ sampler <- function(y, M, burnin, c0, C0, nu, startsigma2 = var(y), thin = 1L) {
 
 Now we can run the sampler.
 
-```{r}
+```{r t7-draws}
 burnin <- 100
 nu <- 7
 draws[[2]] <- sampler(y, M, burnin, c0, C0, nu)
@@ -351,7 +351,7 @@ draws[[2]] <- sampler(y, M, burnin, c0, C0, nu)
 For sampling also the degrees of freedom under an exponential prior, 
 we re-run the sampler from Example 8.16, but this time without an intercept.
 
-```{r}
+```{r tnu-sampler}
 sampler2 <- function(y, M, burnin, c0, C0, lambda, startsigma2 = var(y),
                      startnu = 7, cnu = 0.3, thin = 1L) {
   # log likelihood
@@ -408,7 +408,7 @@ sampler2 <- function(y, M, burnin, c0, C0, lambda, startsigma2 = var(y),
 
 Now we can run the sampler.
 
-```{r}
+```{r tnu-draws}
 lambda <- 1 / 7
 res <- sampler2(y, M, burnin, c0, C0, lambda)
 draws[[3]] <- res$draws
@@ -418,7 +418,7 @@ print(res$acceptrate)
 We can now estimate the DIC from the draws. First, we define the deviance
 function $D$.
 
-```{r}
+```{r D}
 loglik <- function(y, sigma2, nu) {
   sum(dstudt(y, 0, sqrt(sigma2), df = nu, log = TRUE))
 }
@@ -431,7 +431,7 @@ Before we move on, let us define a function that sorts a vector into batches,
 and another one which computes the batch-wise means.
 That way, we can numerically gauge the precision of our estimates.
 
-```{r}
+```{r batch-functions}
 batches <- function(x, amount = 10) {
   stopifnot(length(x) == 1L || length(x) %% amount == 0L)
   matrix(x, ncol = amount)
@@ -449,7 +449,7 @@ batchMedians <- function(x, amount = 10) {
 Now, we estimate the average deviance, the deviance of the posterior averages,
 the effective number of parameters, and, finally, DIC.
 
-```{r}
+```{r DIC-samples}
 res <- array(NA_real_, c(3, 4, 10))
 colnames(res) <- c("DIC", "avgD", "Davg", "pd")
 for (i in 1:nrow(res)) {
@@ -470,7 +470,7 @@ knitr::kable(out)
 
 For the Gaussian model (only), we can compute the DIC in closed form.
 
-```{r}
+```{r DIC-closedform}
 cN <- c0 + N / 2
 CN <- C0 + SSR / 2
 Davg <- N * log(2 * pi * CN / (cN - 1)) + (cN - 1) * SSR / CN
@@ -487,7 +487,7 @@ knitr::kable(cbind(DIC, avgD, Davg, pd))
 We begin by defining the log conditional likelihood and the log augmented
 ("complete-data") likelihood, as well as the joint posterior.
 
-```{r}
+```{r loglik-functions}
 logcondlik <- function(y, sigma2, nu, w) {
   sum(dnorm(y, 0, sqrt(sigma2 / w), log = TRUE))
 }
@@ -506,7 +506,7 @@ For $\nu = 7$ and $\sigma^2 = 0.354$ fixed, draws for the $w_i$s
 are easily available, and we can estimate the quantities of interest via
 (standard) Monte Carlo.
 
-```{r}
+```{r draws-aux}
 N <- length(y)
 nu <- 7
 sigma2 <- 0.354
@@ -529,7 +529,7 @@ print(range(avgcondD))
 Because the $w_i$ are independent gamma variables given $y_i$, the conditional
 DIC is also available in closed form, which provides a check.
 
-```{r}
+```{r DICC-closedform}
 a <- (nu + 1) / 2
 b <- (nu + y^2 / sigma2) / 2
 Ew <- a / b
@@ -543,7 +543,7 @@ pd_C_exact <- avgcondD_exact - estcondD_exact
 The same can be done with other point estimates of $w$. For instance, the
 posterior median (the average deviance is the same as above).
 
-```{r}
+```{r DICC-draws-med}
 wmedians <- apply(w, 2, batchMedians)
 estcondD_med <- sapply(seq_len(nrow(wmedians)), function(j) {
   -2 * logcondlik(y, sigma2, nu, wmedians[j, ])
@@ -557,7 +557,7 @@ Or the mode, approximated by the draw with the highest posterior density.
 Given $\nu$ and $\sigma^2$, the posterior density of $w$ is proportional to the
 augmented likelihood. We pick the best draw within each batch.
 
-```{r}
+```{r DICC-draws-mode-approx}
 alllogauglik <- apply(w, 1, function(wm) logauglik(y, sigma2, nu, wm))
 MAPind <- apply(batches(alllogauglik), 2, which.max)
 estcondD_map <- -2 * batches(alllogcondlik)[cbind(MAPind, seq_along(MAPind))]
@@ -568,7 +568,7 @@ DIC_C_map <- avgcondD + pd_C_map
 
 The exact median and mode of the gamma distributions are available as well.
 
-```{r}
+```{r DICC-draws-mode-exact}
 w_median_exact <- qgamma(0.5, a, b)
 w_mode_exact <- (nu - 1) / (nu + y^2 / sigma2)
 estcondD_exact_pt <- c(
@@ -580,7 +580,7 @@ estcondD_exact_pt <- c(
 We summarize the results. The exact values are shown first, followed by the
 range of the Monte Carlo estimates over the ten batches.
 
-```{r}
+```{r DICC-summary}
 rng <- function(x) paste0("[", roun(min(x), 2), ", ", roun(max(x), 2), "]")
 
 exactD <- c(estcondD_exact, estcondD_exact_pt)
