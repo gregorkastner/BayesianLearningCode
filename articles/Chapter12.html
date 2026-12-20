@@ -417,7 +417,33 @@ scale.</p>
 <span><span class="va">mles</span><span class="op">[</span><span class="fl">2</span>, <span class="st">"sigma2"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu">mle</span><span class="op">(</span><span class="va">y</span>, df <span class="op">=</span> <span class="fl">7</span><span class="op">)</span><span class="op">$</span><span class="va">sigma2hat</span></span>
 <span><span class="va">mles</span><span class="op">[</span><span class="fl">2</span>, <span class="st">"nu"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fl">7</span></span>
 <span><span class="va">mles</span><span class="op">[</span><span class="fl">3</span>, <span class="st">"sigma2"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu">mle</span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">$</span><span class="va">sigma2hat</span></span>
-<span><span class="va">mles</span><span class="op">[</span><span class="fl">3</span>, <span class="st">"nu"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu">mle</span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">$</span><span class="va">nuhat</span></span></code></pre></div>
+<span><span class="va">mles</span><span class="op">[</span><span class="fl">3</span>, <span class="st">"nu"</span><span class="op">]</span> <span class="op">&lt;-</span> <span class="fu">mle</span><span class="op">(</span><span class="va">y</span><span class="op">)</span><span class="op">$</span><span class="va">nuhat</span></span>
+<span><span class="fu"><a href="https://rdrr.io/r/base/colnames.html" class="external-link">rownames</a></span><span class="op">(</span><span class="va">mles</span><span class="op">)</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="st">"Gaussian"</span>, <span class="st">"t_7"</span>, <span class="st">"t_nu"</span><span class="op">)</span></span>
+<span><span class="fu">knitr</span><span class="fu">::</span><span class="fu"><a href="https://rdrr.io/pkg/knitr/man/kable.html" class="external-link">kable</a></span><span class="op">(</span><span class="va">mles</span><span class="op">)</span></span></code></pre></div>
+<table class="table">
+<thead><tr class="header">
+<th align="left"></th>
+<th align="right">sigma2</th>
+<th align="right">nu</th>
+</tr></thead>
+<tbody>
+<tr class="odd">
+<td align="left">Gaussian</td>
+<td align="right">0.5282659</td>
+<td align="right">Inf</td>
+</tr>
+<tr class="even">
+<td align="left">t_7</td>
+<td align="right">0.3538938</td>
+<td align="right">7.000000</td>
+</tr>
+<tr class="odd">
+<td align="left">t_nu</td>
+<td align="right">0.3408939</td>
+<td align="right">6.071004</td>
+</tr>
+</tbody>
+</table>
 <p>And finally, we compute AIC and BIC.</p>
 <div class="sourceCode" id="cb12"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">res</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/matrix.html" class="external-link">matrix</a></span><span class="op">(</span><span class="cn">NA_real_</span>, nrow <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/base/nrow.html" class="external-link">nrow</a></span><span class="op">(</span><span class="va">mles</span><span class="op">)</span>, ncol <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span>
@@ -1333,7 +1359,7 @@ runs.</p>
 <span>         <span class="fu"><a href="https://rdrr.io/r/base/bquote.html" class="external-link">bquote</a></span><span class="op">(</span><span class="fu">widehat</span><span class="op">(</span><span class="fu">plain</span><span class="op">(</span><span class="va">LPDS</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="va">t</span><span class="op">]</span><span class="op">(</span><span class="va">M</span><span class="op">[</span><span class="fl">4</span><span class="op">]</span><span class="op">)</span> <span class="op">&lt;</span> <span class="fu">widehat</span><span class="op">(</span><span class="fu">plain</span><span class="op">(</span><span class="va">LPDS</span><span class="op">)</span><span class="op">)</span><span class="op">[</span><span class="va">t</span><span class="op">]</span><span class="op">(</span><span class="va">M</span><span class="op">[</span><span class="fl">3</span><span class="op">]</span><span class="op">)</span> <span class="op">~</span></span>
 <span>                <span class="st">"("</span> <span class="op">*</span> <span class="fu">.</span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/Round.html" class="external-link">round</a></span><span class="op">(</span><span class="fl">100</span> <span class="op">*</span> <span class="fu"><a href="https://rdrr.io/r/base/mean.html" class="external-link">mean</a></span><span class="op">(</span><span class="va">logBF</span> <span class="op">&lt;</span> <span class="fl">0</span><span class="op">)</span><span class="op">)</span><span class="op">)</span> <span class="op">*</span> <span class="st">"%)"</span><span class="op">)</span><span class="op">)</span>,</span>
 <span>       col <span class="op">=</span> <span class="fu"><a href="https://rdrr.io/r/grDevices/rgb.html" class="external-link">rgb</a></span><span class="op">(</span><span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">0</span>, <span class="fl">1</span><span class="op">)</span>, <span class="fl">0</span>, <span class="fu"><a href="https://rdrr.io/r/base/c.html" class="external-link">c</a></span><span class="op">(</span><span class="fl">1</span>, <span class="fl">0</span><span class="op">)</span>, <span class="fl">.5</span><span class="op">)</span>, pch <span class="op">=</span> <span class="fl">16</span>, lty <span class="op">=</span> <span class="fl">1</span>, lwd <span class="op">=</span> <span class="fl">2</span><span class="op">)</span></span></code></pre></div>
-<p><img src="Chapter12_files/figure-html/unnamed-chunk-37-1.png" class="r-plt" alt="" width="768"></p>
+<p><img src="Chapter12_files/figure-html/unnamed-chunk-13-1.png" class="r-plt" alt="" width="768"></p>
 </div>
 <div class="section level4">
 <h4 id="example-12--chf-exchange-rate-data-xxx">Example 12.?: CHF exchange rate data: XXX<a class="anchor" aria-label="anchor" href="#example-12--chf-exchange-rate-data-xxx"></a>
@@ -1395,7 +1421,7 @@ runs.</p>
 <span>                    <span class="st">"Gaussian plug-in (posterior mean of sigma^2)"</span>,</span>
 <span>                    <span class="st">"Gaussian plug-in (posterior mode of sigma^2)"</span><span class="op">)</span>,</span>
 <span>       col <span class="op">=</span> <span class="fl">1</span><span class="op">:</span><span class="fl">3</span>, lty <span class="op">=</span> <span class="fl">1</span>, lwd <span class="op">=</span> <span class="fl">1.5</span>, cex <span class="op">=</span> <span class="fl">0.8</span><span class="op">)</span></span></code></pre></div>
-<p><img src="Chapter12_files/figure-html/unnamed-chunk-39-1.png" class="r-plt" alt="" width="768"></p>
+<p><img src="Chapter12_files/figure-html/unnamed-chunk-15-1.png" class="r-plt" alt="" width="768"></p>
 </div>
 </div>
 </div>
@@ -1452,7 +1478,7 @@ We first consider the overdispersion statistic
 <span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fl">1.5</span>,<span class="fl">0.3</span>,labels<span class="op">=</span><span class="st">"observed"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/arrows.html" class="external-link">arrows</a></span><span class="op">(</span><span class="fl">1.48</span>,<span class="fl">0.27</span>,<span class="va">To</span><span class="op">+</span><span class="fl">0.02</span>, <span class="fl">0.02</span>, length<span class="op">=</span><span class="fl">0.1</span><span class="op">)</span></span></code></pre></div>
-<p><img src="Chapter12_files/figure-html/unnamed-chunk-40-1.png" class="r-plt" alt="" width="768"></p>
+<p><img src="Chapter12_files/figure-html/unnamed-chunk-16-1.png" class="r-plt" alt="" width="768"></p>
 <p>Next we consider the excess zero statistics.</p>
 <div class="sourceCode" id="cb40"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Te.yf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">yfs</span><span class="op">==</span><span class="fl">0</span><span class="op">)</span></span>
@@ -1469,7 +1495,7 @@ We first consider the overdispersion statistic
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/points.html" class="external-link">points</a></span><span class="op">(</span><span class="va">xcoord</span> , <span class="fl">0.008</span>,  col<span class="op">=</span><span class="st">"red"</span>, cex<span class="op">=</span><span class="fl">1.5</span>,pch<span class="op">=</span><span class="fl">19</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fl">5</span>,<span class="fl">0.3</span>,labels<span class="op">=</span><span class="st">"observed"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/arrows.html" class="external-link">arrows</a></span><span class="op">(</span><span class="fl">4.98</span>,<span class="fl">0.28</span>,<span class="va">xcoord</span><span class="op">+</span><span class="fl">0.02</span>, <span class="fl">0.025</span>, length<span class="op">=</span><span class="fl">0.1</span> <span class="op">)</span></span></code></pre></div>
-<p><img src="Chapter12_files/figure-html/unnamed-chunk-41-1.png" class="r-plt" alt="" width="768">
+<p><img src="Chapter12_files/figure-html/unnamed-chunk-17-1.png" class="r-plt" alt="" width="768">
 ### Example 12.18: Eye tracking data: Posterior predictive model
 checking</p>
 <div class="sourceCode" id="cb41"><pre class="downlit sourceCode r">
@@ -1523,7 +1549,7 @@ checking</p>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/points.html" class="external-link">points</a></span><span class="op">(</span><span class="va">Tobs</span>, <span class="fl">0</span>, col<span class="op">=</span><span class="st">"red"</span>, cex<span class="op">=</span><span class="fl">1.2</span>,pch<span class="op">=</span><span class="fl">19</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fl">15</span>,<span class="fl">0.3</span>,labels<span class="op">=</span><span class="st">"observed"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/arrows.html" class="external-link">arrows</a></span><span class="op">(</span><span class="fl">15</span>,<span class="fl">0.265</span>,<span class="va">Tobs</span><span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0.02</span>, length<span class="op">=</span><span class="fl">0.1</span><span class="op">)</span></span></code></pre></div>
-<p><img src="Chapter12_files/figure-html/unnamed-chunk-42-1.png" class="r-plt" alt="" width="768">
+<p><img src="Chapter12_files/figure-html/unnamed-chunk-18-1.png" class="r-plt" alt="" width="768">
 and for the excess zero statistics.</p>
 <div class="sourceCode" id="cb42"><pre class="downlit sourceCode r">
 <code class="sourceCode R"><span><span class="va">Te.yf</span> <span class="op">&lt;-</span> <span class="fu"><a href="https://rdrr.io/r/base/colSums.html" class="external-link">colSums</a></span><span class="op">(</span><span class="va">yfs</span><span class="op">==</span><span class="fl">0</span><span class="op">)</span></span>
@@ -1541,7 +1567,7 @@ and for the excess zero statistics.</p>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/points.html" class="external-link">points</a></span><span class="op">(</span><span class="va">Te</span>, <span class="fl">0.0</span>,  col<span class="op">=</span><span class="st">"red"</span>, cex<span class="op">=</span><span class="fl">1.5</span>,pch<span class="op">=</span><span class="fl">19</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/text.html" class="external-link">text</a></span><span class="op">(</span><span class="fl">30</span>,<span class="fl">0.1</span>,labels<span class="op">=</span><span class="st">"observed"</span><span class="op">)</span></span>
 <span><span class="fu"><a href="https://rdrr.io/r/graphics/arrows.html" class="external-link">arrows</a></span><span class="op">(</span><span class="fl">30</span>,<span class="fl">0.09</span>,<span class="va">Te</span><span class="op">-</span><span class="fl">0.5</span>, <span class="fl">0.0015</span>, length<span class="op">=</span><span class="fl">0.1</span><span class="op">)</span></span></code></pre></div>
-<p><img src="Chapter12_files/figure-html/unnamed-chunk-43-1.png" class="r-plt" alt="" width="768">
+<p><img src="Chapter12_files/figure-html/unnamed-chunk-19-1.png" class="r-plt" alt="" width="768">
 ### Example 12.19: Eye tracking data: Prior predictive model
 checking</p>
 <p>For a prior predictive model check we compare data simulated from the
@@ -1565,7 +1591,7 @@ i.e. the mean of</p>
 <span>       xlab<span class="op">=</span><span class="st">" observed data"</span>, ylab<span class="op">=</span><span class="st">"simulated data"</span>,</span>
 <span>       main<span class="op">=</span><span class="fu"><a href="https://rdrr.io/r/base/paste.html" class="external-link">paste</a></span><span class="op">(</span><span class="st">"Data set "</span>,<span class="va">i</span><span class="op">)</span> <span class="op">)</span></span>
 <span><span class="op">}</span></span></code></pre></div>
-<p><img src="Chapter12_files/figure-html/unnamed-chunk-44-1.png" class="r-plt" alt="" width="768"></p>
+<p><img src="Chapter12_files/figure-html/unnamed-chunk-20-1.png" class="r-plt" alt="" width="768"></p>
 </div>
 </div>
 </div>

@@ -263,7 +263,15 @@ mles[2, "sigma2"] <- mle(y, df = 7)$sigma2hat
 mles[2, "nu"] <- 7
 mles[3, "sigma2"] <- mle(y)$sigma2hat
 mles[3, "nu"] <- mle(y)$nuhat
+rownames(mles) <- c("Gaussian", "t_7", "t_nu")
+knitr::kable(mles)
 ```
+
+|          |    sigma2 |       nu |
+|:---------|----------:|---------:|
+| Gaussian | 0.5282659 |      Inf |
+| t_7      | 0.3538938 | 7.000000 |
+| t_nu     | 0.3408939 | 6.071004 |
 
 And finally, we compute AIC and BIC.
 
@@ -1005,7 +1013,7 @@ legend("topright",
        col = rgb(c(0, 1), 0, c(1, 0), .5), pch = 16, lty = 1, lwd = 2)
 ```
 
-![](Chapter12_files/figure-html/unnamed-chunk-37-1.png)
+![](Chapter12_files/figure-html/unnamed-chunk-13-1.png)
 
 #### Example 12.?: CHF exchange rate data: XXX
 
@@ -1055,7 +1063,7 @@ legend("topleft", c("Student t - Gaussian, same moments",
        col = 1:3, lty = 1, lwd = 1.5, cex = 0.8)
 ```
 
-![](Chapter12_files/figure-html/unnamed-chunk-39-1.png)
+![](Chapter12_files/figure-html/unnamed-chunk-15-1.png)
 
 ## Section 12.4: Comparative model assessment through scoring rules
 
@@ -1109,7 +1117,7 @@ text(1.5,0.3,labels="observed")
 arrows(1.48,0.27,To+0.02, 0.02, length=0.1)
 ```
 
-![](Chapter12_files/figure-html/unnamed-chunk-40-1.png)
+![](Chapter12_files/figure-html/unnamed-chunk-16-1.png)
 
 Next we consider the excess zero statistics.
 
@@ -1131,7 +1139,7 @@ text(5,0.3,labels="observed")
 arrows(4.98,0.28,xcoord+0.02, 0.025, length=0.1 )
 ```
 
-![](Chapter12_files/figure-html/unnamed-chunk-41-1.png) \### Example
+![](Chapter12_files/figure-html/unnamed-chunk-17-1.png) \### Example
 12.18: Eye tracking data: Posterior predictive model checking
 
 ``` r
@@ -1188,7 +1196,7 @@ text(15,0.3,labels="observed")
 arrows(15,0.265,Tobs-0.5, 0.02, length=0.1)
 ```
 
-![](Chapter12_files/figure-html/unnamed-chunk-42-1.png) and for the
+![](Chapter12_files/figure-html/unnamed-chunk-18-1.png) and for the
 excess zero statistics.
 
 ``` r
@@ -1210,7 +1218,7 @@ text(30,0.1,labels="observed")
 arrows(30,0.09,Te-0.5, 0.0015, length=0.1)
 ```
 
-![](Chapter12_files/figure-html/unnamed-chunk-43-1.png) \### Example
+![](Chapter12_files/figure-html/unnamed-chunk-19-1.png) \### Example
 12.19: Eye tracking data: Prior predictive model checking
 
 For a prior predictive model check we compare data simulated from the
@@ -1235,4 +1243,4 @@ for (i in 1:np){
 }
 ```
 
-![](Chapter12_files/figure-html/unnamed-chunk-44-1.png)
+![](Chapter12_files/figure-html/unnamed-chunk-20-1.png)
