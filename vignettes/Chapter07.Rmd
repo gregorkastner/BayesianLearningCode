@@ -999,7 +999,7 @@ stationary3 <- data.frame(zeta = zetas, phi = phis, sigma2 = sigma2s, y0 = y0s)
 ```
 
 Again, we investigate traceplots and empirical autocorrelation functions of the
-draws. In addition, we report the acceptance ratio of MH-step (d).
+draws. In addition, we report the acceptance rate of MH-step (d).
 
 ```{r}
 par(mfrow = c(4, 2), mar = c(2.5, 2.8, 1.5, .1), mgp = c(1.5, .5, 0), lwd = 1.5,
